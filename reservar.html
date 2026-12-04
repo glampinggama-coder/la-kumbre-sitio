@@ -49,6 +49,7 @@
   .msg{padding:14px;border-radius:10px;font-size:14px;margin-top:12px}
   .msg.err{background:#FBF1EC;color:var(--rojo);border:1px solid var(--rojo)}
   .msg.warn{background:#FBF6EA;color:#8A5A1F;border:1px solid #D7C4A5}
+  .btn-ajuste{display:block;margin-top:10px;padding:10px 16px;border-radius:999px;border:0;background:var(--bosque,#344536);color:#F6F1E8;font:inherit;font-weight:600;cursor:pointer}
   .msg.ok{background:#E4F0E6;color:var(--ok);border:1px solid var(--ok)}
   .paso{display:none}
   .paso.activo{display:block}
@@ -367,6 +368,39 @@ crearCalendario("f_llegada_btn", "f_llegada", () => manana, (nuevaLlegada) => {
   else marcarPendiente(true);
 });
 
+// ---------- Puentes, Semana Santa y Navidad: noches que solo se reservan juntas ----------
+function ponerFecha(hiddenId, btnId, fecha) {
+  document.getElementById(hiddenId).value = fecha;
+  const btn = document.getElementById(btnId);
+  btn.querySelector("span").textContent = fmtFechaCorta(fecha);
+  btn.classList.remove("vacio");
+}
+function bloqueIncompleto(desde, hasta, bloques) {
+  return (bloques || []).find((b) => desde <= b.ultima_noche && hasta > b.primera_noche &&
+    (desde > b.primera_noche || hasta <= b.ultima_noche)) || null;
+}
+// Devuelve true (y muestra el aviso) si las fechas parten un bloque.
+function revisarBloque() {
+  const msg = document.getElementById("msg_paso1");
+  const b = bloqueIncompleto(estado.desde, estado.hasta, estado.data && estado.data.bloques);
+  if (!b) return false;
+  const llegada = estado.desde < b.primera_noche ? estado.desde : b.primera_noche;
+  const finBloque = sumarDias(b.ultima_noche, 1);
+  const salida = estado.hasta > finBloque ? estado.hasta : finBloque;
+  const puede = llegada > hoyBogota();
+  msg.innerHTML = `<div class="msg warn"><b>${b.nombre}:</b> las noches del ${fmtFechaCorta(b.primera_noche)} y ${fmtFechaCorta(b.ultima_noche)} solo se reservan juntas.` +
+    (puede ? ` <button type="button" class="btn-ajuste" id="btn_ajustar_bloque">Llegar ${fmtFechaCorta(llegada)} y salir ${fmtFechaCorta(salida)}</button>` : "") + `</div>`;
+  if (puede) document.getElementById("btn_ajustar_bloque").addEventListener("click", () => {
+    ponerFecha("f_llegada", "f_llegada_btn", llegada);
+    ponerFecha("f_salida", "f_salida_btn", salida);
+    cotizar();
+  });
+  estado.modo = null; estado.glamping = null; estado.plan = null;
+  document.getElementById("catalogo").style.display = "none";
+  document.getElementById("barra").classList.remove("on");
+  return true;
+}
+
 // ---------- Paso 1: cotizar y elegir ----------
 // estado.modo: "desconexion" (solo glamping) | "pareja" (plan + glamping) | null
 let ultimaConsulta = 0;
@@ -422,6 +456,7 @@ async function cotizar() {
   // Mismas fechas ya consultadas: solo se recalcula (personas, selección).
   if (estado.data && estado.desde === desde && estado.hasta === hasta) {
     marcarPendiente(false);
+    if (revisarBloque()) return;
     pintarTodo();
     return;
   }
@@ -440,6 +475,7 @@ async function cotizar() {
     estado.desde = desde; estado.hasta = hasta;
     estado.noches = Math.round((new Date(hasta) - new Date(desde)) / 86400000);
     marcarPendiente(false);
+    if (revisarBloque()) return;
     pintarTodo();
     document.getElementById("catalogo").style.display = "block";
   } catch (e) {
