@@ -422,8 +422,8 @@ function disponible(slug) {
 const MAX_PERSONAS = 8;
 function tarifaPersona(info) {
   const n = estado.noches, p = estado.personas;
-  if (n >= 3 || p >= 7) return info.tarifa_persona_larga_cop;
-  if (n === 2 || p >= 5) return info.tarifa_persona_media_cop;
+  if (n >= 3 || p >= 6) return info.tarifa_persona_larga_cop;
+  if (n === 2 || p >= 4) return info.tarifa_persona_media_cop;
   return info.tarifa_persona_base_cop;
 }
 function esTarifaPareja() { return estado.personas === 2 && estado.noches === 1; }
