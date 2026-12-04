@@ -380,7 +380,17 @@ function disponible(slug) {
   const info = estado.data && estado.data.glampings[slug];
   return !!info && libre(info) && capacidadOk(info);
 }
-function precioBase(info) { return estado.personas === 1 ? info.precio_noche_1persona_cop : info.precio_noche_cop; }
+// precio_noche_cop cubre 2 personas; desde la 3a se suma precio_persona_adicional_cop por noche (igual que el servidor).
+function adicionales() { return Math.max(0, estado.personas - 2); }
+function precioBase(info) {
+  if (estado.personas === 1) return info.precio_noche_1persona_cop;
+  return info.precio_noche_cop + adicionales() * (info.precio_persona_adicional_cop || 0);
+}
+function notaTarifa(info) {
+  if (estado.personas === 1) return " · tarifa individual";
+  if (adicionales() > 0 && info.precio_persona_adicional_cop) return ` · incluye ${adicionales()} persona(s) adicional(es)`;
+  return "";
+}
 function planes() { return (estado.data?.catalogo || []).filter((c) => c.tipo === "plan"); }
 function experiencias() { return (estado.data?.catalogo || []).filter((c) => c.tipo === "experiencia"); }
 function planSel() { return planes().find((p) => p.slug === estado.plan) || null; }
@@ -491,7 +501,8 @@ function pintarDesconexion() {
       </div>
       <div style="text-align:right">
         <b>${fmtCOP(precioBase(info) * estado.noches)}</b>
-        <div><small class="mut">${estado.noches} noche(s) · ${estado.personas} persona(s)${estado.personas === 1 ? " · tarifa individual" : ""}</small></div>
+        <div><small class="mut">${estado.noches} noche(s) · ${estado.personas} persona(s)${notaTarifa(info)}</small></div>
+        <div><small class="mut">${fmtCOP(precioBase(info))} por noche</small></div>
         ${ok && !bloqueado ? `<small style="color:var(--rojo);font-weight:700">${sel ? "✓ Elegido" : "Elegir"}</small>` : ""}
       </div>`;
     if (ok && !bloqueado) {
