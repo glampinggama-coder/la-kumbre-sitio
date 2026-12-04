@@ -94,8 +94,10 @@
   .exp b{font-size:15px}
   .exp small{color:var(--mut);font-size:12px}
   .exp .pie{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+  .exp .pie > span{line-height:1.2}
+  @media (max-width:520px){.exps{grid-template-columns:1fr 1fr}.exp .pie{flex-direction:column;align-items:stretch}.agregar{width:100%}.stepper{justify-content:space-between}.glamping img,.plan img{width:64px;height:64px}.barra .tot b{font-size:18px}}
   .exp.sel{border:2px solid var(--verde)}
-  .agregar{border:1.5px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+  .agregar{white-space:nowrap;flex:0 0 auto;border:1.5px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
   .stepper{display:flex;align-items:center;border:1.5px solid var(--verde);border-radius:999px;overflow:hidden}
   .stepper button{border:0;background:#fff;color:var(--verde);width:34px;height:32px;font-size:18px;cursor:pointer}
   .stepper span{min-width:22px;text-align:center;font-weight:700}
