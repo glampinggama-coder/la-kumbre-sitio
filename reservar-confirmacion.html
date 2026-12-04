@@ -30,6 +30,42 @@
   <a class="wa" href="https://wa.me/573222070120" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
 </div>
 <script>
+// ---------- GA4 (ver reservar.html): en el popup usa el gtag del home; sola, carga el suyo ----------
+const LK_GA = "G-PRT0674ES5";
+(function () {
+  if (window.self !== window.top || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", LK_GA, { tipo_pagina: "reserva_confirmacion" });
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + LK_GA;
+  document.head.appendChild(s);
+})();
+function lkEvento(nombre, params) {
+  const p = Object.assign({ flujo: "cotiza_reserva" }, params || {});
+  try {
+    const g = window.self !== window.top && window.top.gtag ? window.top.gtag : window.gtag;
+    if (g) g("event", nombre, p);
+  } catch (e) {}
+}
+let lkEnviado = false;
+function lkResultado(data) {
+  if (lkEnviado || (data.estado !== "confirmada" && data.estado !== "rechazada")) return;
+  lkEnviado = true;
+  if (data.estado === "rechazada") {
+    lkEvento("pago_no_aprobado", { transaction_id: data.codigo, estado_pago: "DECLINED", value: data.precio_total_cop, currency: "COP", origen: "confirmacion" });
+    return;
+  }
+  const clave = "lk_purchase_" + data.codigo;
+  try { if (localStorage.getItem(clave)) return; localStorage.setItem(clave, "1"); } catch (e) {}
+  const items = [{ item_id: data.plan ? "plan" : "glamping", item_name: data.plan || data.glamping, item_category: data.plan ? "plan_pareja" : "glamping",
+    price: (data.precio_total_cop || 0) - (data.experiencias || []).reduce((s, e) => s + (e.subtotal_cop || 0), 0), quantity: 1 }];
+  for (const e of data.experiencias || []) items.push({ item_id: e.slug, item_name: e.nombre, item_category: "experiencia", price: e.precio_unit_cop, quantity: e.cantidad });
+  lkEvento("purchase", { transaction_id: data.codigo, currency: "COP", value: data.precio_total_cop, abono: data.abono_monto_cop,
+    abono_porcentaje: data.abono_porcentaje, noches: data.noches, personas: data.personas, origen: "confirmacion", items });
+}
+
 const API = "https://vjatjvkdxuagispadnkk.supabase.co/functions/v1";
 const params = new URLSearchParams(window.location.search);
 const codigo = params.get("codigo");
@@ -79,6 +115,7 @@ async function consultar(intento){
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "No se pudo consultar la reserva");
     pintar(data);
+    lkResultado(data);
     if (data.estado !== "confirmada" && data.estado !== "rechazada" && intento < 8) {
       setTimeout(() => consultar(intento + 1), 3000);
     }

@@ -241,6 +241,60 @@ if (window.self !== window.top) {
   document.getElementById("header_propio").style.display = "none";
 }
 
+// ---------- GA4: embudo de Cotiza y reserva ----------
+// Dentro del popup del home (mismo dominio) los eventos salen por el gtag del home, sin
+// duplicar page_view. Abierta sola, carga GA4 por su cuenta. ?lkdebug=1 los imprime en consola.
+const LK_GA = "G-PRT0674ES5";
+let lkDebug = /[?&]lkdebug=1/.test(location.search);
+try { if (window.self !== window.top) lkDebug = lkDebug || /[?&]lkdebug=1/.test(window.top.location.search); } catch (e) {}
+(function () {
+  if (window.self !== window.top || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", LK_GA, { tipo_pagina: "cotiza_reserva" });
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + LK_GA;
+  document.head.appendChild(s);
+})();
+function lkEvento(nombre, params) {
+  const p = Object.assign({ flujo: "cotiza_reserva" }, params || {});
+  if (lkDebug) try { console.log("[lk-ga4]", nombre, p); } catch (e) {}
+  try {
+    const g = window.self !== window.top && window.top.gtag ? window.top.gtag : window.gtag;
+    if (g) g("event", nombre, p);
+  } catch (e) {}
+}
+// Artículos y valor de la reserva en formato de comercio electrónico de GA4.
+function lkCarrito() {
+  const t = totales();
+  const items = [];
+  if (t.alojamiento) {
+    const plan = estado.modo === "pareja" ? planSel() : null;
+    items.push({
+      item_id: plan ? plan.slug : [estado.glamping, estado.glamping2].filter(Boolean).join("+"),
+      item_name: plan ? plan.nombre : "Desconexión · " + nombresGlampings(),
+      item_category: plan ? "plan_pareja" : "glamping",
+      price: t.alojamiento, quantity: 1,
+    });
+  }
+  for (const l of t.lineasExp) items.push({ item_id: l.slug, item_name: l.nombre, item_category: "experiencia", price: l.subtotal / l.cantidad, quantity: l.cantidad });
+  return { currency: "COP", value: t.total, noches: estado.noches, personas: estado.personas, glampings: [estado.glamping, estado.glamping2].filter(Boolean).length, items };
+}
+let lkUltimaCotizacion = "";
+function lkCotizacion() {
+  const clave = `${estado.desde}|${estado.hasta}|${estado.personas}`;
+  if (clave === lkUltimaCotizacion) return;
+  lkUltimaCotizacion = clave;
+  const libres = Object.entries(estado.data.glampings).filter(([slug]) => disponible(slug));
+  lkEvento("view_item_list", {
+    item_list_id: "cotizacion", item_list_name: "Cotización",
+    noches: estado.noches, personas: estado.personas, glampings_libres: libres.length,
+    items: libres.map(([slug, info]) => ({ item_id: slug, item_name: info.nombre, item_category: "glamping", price: precioBase(info) * estado.noches, quantity: 1 })),
+  });
+  if (!libres.length || (grupoGrande() && libres.length < 2)) lkEvento("reserva_sin_disponibilidad", { noches: estado.noches, personas: estado.personas, glampings_libres: libres.length });
+}
+
 const API = "https://vjatjvkdxuagispadnkk.supabase.co/functions/v1";
 const estado = { data: null, desde: null, hasta: null, personas: 2, noches: 0, modo: null, glamping: null, glamping2: null, plan: null, exps: {}, abono: 30, reserva: null };
 
@@ -386,6 +440,7 @@ function revisarBloque() {
   const msg = document.getElementById("msg_paso1");
   const b = bloqueIncompleto(estado.desde, estado.hasta, estado.data && estado.data.bloques);
   if (!b) return false;
+  lkEvento("reserva_bloque_festivo", { bloque: b.nombre });
   const llegada = estado.desde < b.primera_noche ? estado.desde : b.primera_noche;
   const finBloque = sumarDias(b.ultima_noche, 1);
   const salida = estado.hasta > finBloque ? estado.hasta : finBloque;
@@ -475,6 +530,7 @@ async function cotizar() {
     marcarPendiente(false);
     if (revisarBloque()) return;
     pintarTodo();
+    lkCotizacion();
     return;
   }
 
@@ -495,8 +551,10 @@ async function cotizar() {
     if (revisarBloque()) return;
     pintarTodo();
     document.getElementById("catalogo").style.display = "block";
+    lkCotizacion();
   } catch (e) {
     msg.innerHTML = `<div class="msg err">${e.message}</div>`;
+    lkEvento("reserva_error", { paso: "cotizar", motivo: String(e.message).slice(0, 100) });
   } finally {
     if (miConsulta === ultimaConsulta) {
       btn.disabled = false;
@@ -580,6 +638,9 @@ function pintarDesconexion() {
           estado.glamping = slug; estado.glamping2 = null; estado.modo = "desconexion"; estado.plan = null;
         }
         pintarTodo();
+        if (!sel) lkEvento("select_item", { item_list_id: "desconexion", item_list_name: "Desconexión",
+          items: [{ item_id: slug, item_name: info.nombre, item_category: "glamping", price: precioBase(info) * estado.noches, quantity: 1 }],
+          personas: estado.personas, noches: estado.noches, segundo_glamping: !!(estado.glamping2 === slug) });
       });
     }
     cont.appendChild(div);
@@ -626,6 +687,9 @@ function pintarPlanes() {
         else {
           estado.plan = p.slug; estado.modo = "pareja";
           if (!estado.glamping || !disponible(estado.glamping)) estado.glamping = Object.keys(estado.data.glampings).find(disponible);
+          lkEvento("select_item", { item_list_id: "pareja", item_list_name: "Experiencias en pareja",
+            items: [{ item_id: p.slug, item_name: p.nombre, item_category: "plan_pareja", price: p.precio_cop * estado.noches, quantity: 1 }],
+            personas: estado.personas, noches: estado.noches });
         }
         pintarTodo();
       });
@@ -657,7 +721,11 @@ function pintarExperiencias() {
       </div>`;
     div.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => {
       const a = b.dataset.a;
-      if (a === "add") estado.exps[c.slug] = cantidadInicial(c);
+      if (a === "add") {
+        estado.exps[c.slug] = cantidadInicial(c);
+        lkEvento("add_to_cart", { currency: "COP", value: c.precio_cop * estado.exps[c.slug], origen: "catalogo",
+          items: [{ item_id: c.slug, item_name: c.nombre, item_category: "experiencia", price: c.precio_cop, quantity: estado.exps[c.slug] }] });
+      }
       if (a === "+") estado.exps[c.slug] = Math.min(cant + 1, MAX_PERSONAS);
       if (a === "-") { if (cant <= 1) delete estado.exps[c.slug]; else estado.exps[c.slug] = cant - 1; }
       pintarExperiencias();
@@ -711,14 +779,20 @@ function abrirModalExps() {
   cont.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => {
     const c = experiencias().find((x) => x.slug === b.dataset.s);
     estado.exps[c.slug] = cantidadInicial(c);
+    lkEvento("add_to_cart", { currency: "COP", value: c.precio_cop * estado.exps[c.slug], origen: "sugerencia",
+      items: [{ item_id: c.slug, item_name: c.nombre, item_category: "experiencia", price: c.precio_cop, quantity: estado.exps[c.slug] }] });
     cerrarModalExps();
     pintarExperiencias(); pintarBarra();
     irAPaso2();
   }));
   document.getElementById("modal_exps").classList.add("on");
+  lkEvento("reserva_sugerencia_vista", {});
 }
 function cerrarModalExps() { document.getElementById("modal_exps").classList.remove("on"); }
-function irAPaso2() { irA("paso2"); window.scrollTo(0, 0); }
+function irAPaso2() {
+  irA("paso2"); window.scrollTo(0, 0);
+  lkEvento("begin_checkout", Object.assign(lkCarrito(), { modo: estado.modo }));
+}
 
 document.getElementById("btn_a_datos").addEventListener("click", () => {
   if (!estadiaCompleta()) return;
@@ -745,6 +819,7 @@ document.getElementById("btn_a_pago").addEventListener("click", () => {
   }
   pintarResumen();
   irA("paso3");
+  lkEvento("reserva_datos_completos", Object.assign(lkCarrito(), { modo: estado.modo }));
 });
 
 function pintarResumen() {
@@ -772,6 +847,21 @@ document.querySelectorAll('[data-abono]').forEach(btn => {
   });
 });
 
+// Resultado del widget de Wompi. purchase se envía una sola vez por código (también lo envía la
+// página de confirmación si el pago redirige allá, p. ej. PSE).
+function lkPagoResultado(transaccion, carrito, codigo) {
+  const estadoPago = transaccion?.status || "CERRADO";
+  if (estadoPago === "APPROVED") {
+    const clave = "lk_purchase_" + codigo;
+    try { if (localStorage.getItem(clave)) return; localStorage.setItem(clave, "1"); } catch (e) {}
+    lkEvento("purchase", Object.assign({}, carrito, { transaction_id: codigo, metodo_pago: transaccion.paymentMethodType || "" }));
+  } else if (estadoPago === "CERRADO") {
+    lkEvento("pago_cerrado", { transaction_id: codigo, value: carrito.value, currency: "COP" });
+  } else {
+    lkEvento("pago_no_aprobado", { transaction_id: codigo, estado_pago: estadoPago, metodo_pago: transaccion.paymentMethodType || "", value: carrito.value, currency: "COP" });
+  }
+}
+
 document.getElementById("btn_pagar").addEventListener("click", async () => {
   const msg = document.getElementById("msg_paso3");
   msg.innerHTML = "";
@@ -782,6 +872,8 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
   const btn = document.getElementById("btn_pagar");
   btn.disabled = true;
   btn.textContent = "Creando tu reserva...";
+  const lkC = Object.assign(lkCarrito(), { modo: estado.modo, abono_porcentaje: estado.abono });
+  lkEvento("reserva_pagar_click", lkC);
 
   try {
     const res = await fetch(`${API}/crear-reserva`, {
@@ -810,7 +902,14 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
       btn.disabled = false;
       return;
     }
-    if (!res.ok) throw new Error(data.error || "No se pudo crear la reserva");
+    if (!res.ok) {
+      lkEvento("reserva_error", { paso: "crear_reserva", status: res.status, motivo: String(data.error || "").slice(0, 100) });
+      const err = new Error(data.error || "No se pudo crear la reserva"); err.lkEnviado = true;
+      throw err;
+    }
+    lkC.value = data.resumen?.precio_total_cop ?? lkC.value;
+    lkC.transaction_id = data.codigo;
+    lkC.abono = data.resumen?.abono_monto_cop;
 
     estado.reserva = data;
     msg.innerHTML = `<div class="msg ok">Reserva ${data.codigo} creada. Retenida hasta ${new Date(data.retenido_hasta).toLocaleTimeString('es-CO')}.</div>`;
@@ -818,6 +917,7 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
     btn.disabled = false;
 
     if (typeof WidgetCheckout === "undefined") {
+      lkEvento("reserva_error", { paso: "wompi_widget", motivo: "widget no cargó" });
       msg.innerHTML += '<div class="msg err">No se pudo cargar el widget de pago de Wompi (revisa tu conexión y vuelve a intentar).</div>';
       return;
     }
@@ -836,8 +936,10 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
         phoneNumberPrefix: "+57",
       },
     });
+    lkEvento("add_payment_info", Object.assign({}, lkC, { payment_type: "wompi" }));
     checkout.open(function (result) {
       const transaccion = result?.transaction;
+      lkPagoResultado(transaccion, lkC, data.codigo);
       if (transaccion?.status === "APPROVED") {
         msg.innerHTML = `<div class="msg ok">¡Pago aprobado! Tu reserva ${data.codigo} quedó confirmada.</div>`;
       } else if (transaccion?.status) {
@@ -846,6 +948,7 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
     });
   } catch (e) {
     msg.innerHTML = `<div class="msg err">${e.message}</div>`;
+    if (!e.lkEnviado) lkEvento("reserva_error", { paso: "pagar", motivo: String(e.message).slice(0, 100) });
     btn.disabled = false;
     btn.textContent = "Pagar abono →";
   }
