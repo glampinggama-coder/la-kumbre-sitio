@@ -19,3 +19,7 @@ RewriteRule ^(contacto|reservar|reservas)/?$ /#llegar [R=301,NE,L]
 # Micrositios que sí existen en el sitio nuevo
 RewriteRule ^comidas/?$ /carta.html [R=301,L]
 RewriteRule ^guia-turistica/?$ /guia.html [R=301,L]
+
+# Oferta Black Friday 2026 terminada (30 nov): sus páginas van a la home.
+# reservar-bf-confirmacion.html se deja viva para quienes ya compraron.
+RewriteRule ^(black-friday|reservar-bf)\.html$ / [R=301,L]
