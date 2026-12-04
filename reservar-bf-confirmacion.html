@@ -56,10 +56,12 @@ function pintar(data){
     <div style="text-align:center">${chip}</div>
     <div class="resumen">
       <div class="r"><span>Glamping</span><b>${data.glamping}</b></div>
+      ${data.plan ? `<div class="r"><span>Plan</span><b>${data.plan}</b></div>` : ""}
       <div class="r"><span>${fmtFecha(data.fecha_llegada)} → ${fmtFecha(data.fecha_salida)}</span><span>${data.noches} noche(s)</span></div>
       <div class="r"><span>Personas</span><span>${data.personas}</span></div>
       ${data.oferta_codigo ? `<div class="r" style="color:var(--rojo)"><span>Descuento Black Friday (${data.descuento_pct}%)</span><span>Aplicado</span></div>` : ""}
-      <div class="r"><b>Total estadía</b><b>${fmtCOP(data.precio_total_cop)}</b></div>
+      ${(data.experiencias || []).map((e) => `<div class="r"><span>${e.nombre} ×${e.cantidad}</span><span>${fmtCOP(e.subtotal_cop)}</span></div>`).join("")}
+      <div class="r"><b>Total</b><b>${fmtCOP(data.precio_total_cop)}</b></div>
       <div class="r" style="color:var(--rojo);font-weight:700"><span>Abono pagado (${data.abono_porcentaje}%)</span><span>${fmtCOP(data.abono_monto_cop)}</span></div>
       <div class="r"><span>Saldo en el glamping</span><span>${fmtCOP(data.saldo_cop)}</span></div>
     </div>

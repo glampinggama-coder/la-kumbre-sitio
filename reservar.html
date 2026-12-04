@@ -54,14 +54,81 @@
   .paso.activo{display:block}
   .resumen .r{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
   small.mut{color:var(--mut)}
+  /* Pasos arriba */
+  .pasos{display:flex;gap:6px;align-items:center;justify-content:center;margin:0 0 18px;font-size:13px;color:var(--mut)}
+  .pasos span{display:flex;align-items:center;gap:6px}
+  .pasos i{font-style:normal;width:22px;height:22px;border-radius:999px;border:1.5px solid var(--borde);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .pasos .on{color:var(--verde);font-weight:700}
+  .pasos .on i{background:var(--verde);border-color:var(--verde);color:#fff}
+  .pasos .sep{width:18px;height:1.5px;background:var(--borde)}
+  /* Botón Cotizar */
+  .btn-cotizar{min-height:48px;padding:12px 22px;white-space:nowrap}
+  .btn-cotizar.pendiente{animation:pulso 1.6s ease-in-out infinite}
+  @keyframes pulso{0%,100%{box-shadow:0 0 0 0 rgba(166,83,61,.45)}50%{box-shadow:0 0 0 8px rgba(166,83,61,0)}}
+  .cotizando{display:inline-block;width:16px;height:16px;border:2px solid rgba(246,241,232,.4);border-top-color:#F6F1E8;border-radius:999px;animation:gira .8s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  /* Secciones del catálogo */
+  .seccion{margin:26px 0 8px}
+  .seccion h2{font-size:22px;margin:0 0 4px}
+  .seccion p.bajada{margin:0 0 12px;font-size:14px;color:var(--mut)}
+  .aviso-bloqueo{font-size:13px;color:#8A5A1F;background:#FBF6EA;border:1px solid var(--borde);border-radius:10px;padding:8px 12px;margin:0 0 10px;display:none}
+  .aviso-bloqueo.on{display:block}
+  .glamping img,.plan img{flex:0 0 auto;width:84px;height:84px;object-fit:cover;border-radius:10px;background:#EFE9DC}
+  .glamping.bloq,.plan.bloq{opacity:.45;cursor:not-allowed}
+  .plan{border:1px solid var(--borde);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  .plan .fila{display:flex;gap:14px;align-items:center}
+  .plan.ok{cursor:pointer}
+  .plan.ok:hover{border-color:var(--verde)}
+  .plan.sel{border:2px solid var(--rojo);background:#FBF1EC}
+  .plan ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--mut)}
+  .elige-glamping{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--borde)}
+  .plan.sel .elige-glamping{display:block}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .chips button{border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-family:inherit;cursor:pointer;color:var(--texto)}
+  .chips button.sel{border-color:var(--verde);background:var(--verde);color:#fff}
+  .chips button:disabled{opacity:.4;cursor:not-allowed}
+  .exps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .exp{border:1px solid var(--borde);border-radius:12px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+  .exp img{width:100%;height:96px;object-fit:cover;display:block;background:#EFE9DC}
+  .exp .cuerpo{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .exp b{font-size:15px}
+  .exp small{color:var(--mut);font-size:12px}
+  .exp .pie{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+  .exp.sel{border:2px solid var(--verde)}
+  .agregar{border:1.5px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+  .stepper{display:flex;align-items:center;border:1.5px solid var(--verde);border-radius:999px;overflow:hidden}
+  .stepper button{border:0;background:#fff;color:var(--verde);width:34px;height:32px;font-size:18px;cursor:pointer}
+  .stepper span{min-width:22px;text-align:center;font-weight:700}
+  /* Barra fija con el total */
+  .barra{position:sticky;bottom:0;z-index:30;margin:20px -24px 0;padding:12px 24px calc(12px + env(safe-area-inset-bottom));background:rgba(246,241,232,.97);border-top:1px solid var(--borde);display:none;align-items:center;justify-content:space-between;gap:12px;backdrop-filter:blur(6px)}
+  .barra.on{display:flex}
+  .barra .tot{display:flex;flex-direction:column;line-height:1.2}
+  .barra .tot b{font-size:20px;color:var(--verde)}
+  .barra .tot small{color:var(--mut);font-size:12px}
+  /* Modal de experiencias */
+  .modal{position:fixed;inset:0;background:rgba(37,42,38,.55);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:16px}
+  .modal.on{display:flex}
+  @media (min-width:640px){.modal{align-items:center}}
+  .modal .caja{background:var(--crema);border-radius:16px;max-width:520px;width:100%;padding:22px;max-height:88vh;overflow:auto}
+  .modal h3{font-size:22px;margin:0 0 6px}
+  .sug{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:10px;margin-top:10px}
+  .sug img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+  .sug div{flex:1}
+  .link{background:none;border:0;color:var(--verde);font-weight:600;font-family:inherit;font-size:15px;text-decoration:underline;cursor:pointer;padding:8px}
 </style>
 </head>
 <body>
 <header id="header_propio"><b>Glamping La Kumbre</b><span style="font-size:13px">Reservar</span></header>
 <main>
 
+  <div class="pasos" id="pasos" aria-label="Pasos de la reserva">
+    <span class="on" data-p="paso1"><i>1</i>Cotiza</span><span class="sep"></span>
+    <span data-p="paso2"><i>2</i>Tus datos</span><span class="sep"></span>
+    <span data-p="paso3"><i>3</i>Abono</span>
+  </div>
+
   <section class="paso activo" id="paso1">
-    <h1 style="font-size:28px">1 · Fechas y disponibilidad</h1>
+    <h1 style="font-size:26px;margin-bottom:12px">¿Cuándo vienes?</h1>
     <div class="card">
       <div class="row">
         <div style="position:relative">
@@ -75,15 +142,50 @@
           <input type="hidden" id="f_salida">
         </div>
         <div><label>Personas</label><select id="f_personas"><option value="1">1 persona</option><option value="2" selected>2 personas</option><option value="3">3 personas</option><option value="4">4 personas</option><option value="5">5 personas</option><option value="6">6 personas</option></select></div>
-        <div style="flex:0 0 auto;align-self:flex-end"><button class="btn" id="btn_buscar" type="button">Buscar disponibilidad</button></div>
+        <div style="flex:0 0 auto;align-self:flex-end"><button class="btn btn-cotizar pendiente" id="btn_buscar" type="button"><span id="btn_buscar_txt">Cotizar</span><svg id="btn_buscar_ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
       </div>
     </div>
-    <div id="lista_glampings"></div>
     <div id="msg_paso1"></div>
-    <div style="text-align:right;margin-top:12px">
+
+    <div id="catalogo" style="display:none">
+      <div class="seccion">
+        <h2>Desconexión en La Kumbre</h2>
+        <p class="bajada">Tu glamping con desayuno, fogata, senderos y la montaña para ti.</p>
+        <div class="aviso-bloqueo" id="aviso_desconexion">Ya elegiste una experiencia en pareja, que incluye el glamping. Si prefieres solo el glamping, quita primero la experiencia en pareja.</div>
+        <div id="lista_glampings"></div>
+      </div>
+
+      <div class="seccion">
+        <h2>Experiencias en pareja especiales</h2>
+        <p class="bajada">Glamping más una noche preparada para ustedes dos.</p>
+        <div class="aviso-bloqueo" id="aviso_pareja">Ya elegiste un glamping en Desconexión. Para tomar una experiencia en pareja, quita primero ese glamping (tócalo de nuevo).</div>
+        <div id="lista_planes"></div>
+      </div>
+
+      <div class="seccion" id="seccion_exps">
+        <h2>Experiencias La Kumbre</h2>
+        <p class="bajada">Súmalas a tu estadía. Puedes agregar las que quieras.</p>
+        <div class="exps" id="lista_exps"></div>
+      </div>
+    </div>
+
+    <div class="barra" id="barra">
+      <div class="tot"><b id="barra_total">$0</b><small id="barra_detalle">Elige tu glamping o experiencia</small></div>
       <button class="btn" id="btn_a_datos" type="button" disabled>Continuar →</button>
     </div>
   </section>
+
+  <div class="modal" id="modal_exps" role="dialog" aria-modal="true" aria-labelledby="modal_exps_t">
+    <div class="caja">
+      <h3 id="modal_exps_t">¿Le sumas una experiencia?</h3>
+      <p style="margin:0;color:var(--mut);font-size:14px">Se reservan junto con tu estadía y te las tenemos listas al llegar.</p>
+      <div id="modal_sugerencias"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <button class="link" id="modal_ver_todas" type="button">Ver todas las experiencias</button>
+        <button class="btn" id="modal_seguir" type="button">Continuar sin experiencias</button>
+      </div>
+    </div>
+  </div>
 
   <section class="paso" id="paso2">
     <h1 style="font-size:28px">2 · Tus datos</h1>
@@ -134,12 +236,16 @@ if (window.self !== window.top) {
 }
 
 const API = "https://vjatjvkdxuagispadnkk.supabase.co/functions/v1";
-const estado = { disponibilidad: null, glamping: null, abono: 30, reserva: null };
+const estado = { data: null, desde: null, hasta: null, personas: 2, noches: 0, modo: null, glamping: null, plan: null, exps: {}, abono: 30, reserva: null };
 
 function fmtCOP(n){ return "$" + Number(n).toLocaleString("es-CO"); }
 function irA(paso){
   document.querySelectorAll(".paso").forEach(p => p.classList.remove("activo"));
   document.getElementById(paso).classList.add("activo");
+  const orden = ["paso1", "paso2", "paso3"];
+  document.querySelectorAll("#pasos [data-p]").forEach((el) => {
+    el.classList.toggle("on", orden.indexOf(el.dataset.p) <= orden.indexOf(paso));
+  });
 }
 
 // Bogotá es UTC-5 todo el año. Fecha mínima de llegada: mañana.
@@ -250,70 +356,295 @@ document.addEventListener("click", () => {
 const calSalida = crearCalendario("f_salida_btn", "f_salida", () => {
   const llegada = document.getElementById("f_llegada").value;
   return llegada ? sumarDias(llegada, 1) : sumarDias(manana, 1);
-});
+}, () => cotizar());
 crearCalendario("f_llegada_btn", "f_llegada", () => manana, (nuevaLlegada) => {
   const salidaActual = document.getElementById("f_salida").value;
   if (salidaActual && salidaActual <= nuevaLlegada) calSalida.limpiar();
+  if (document.getElementById("f_salida").value) cotizar();
+  else marcarPendiente(true);
 });
 
-document.getElementById("btn_buscar").addEventListener("click", async () => {
+// ---------- Paso 1: cotizar y elegir ----------
+// estado.modo: "desconexion" (solo glamping) | "pareja" (plan + glamping) | null
+let ultimaConsulta = 0;
+
+function marcarPendiente(on) {
+  document.getElementById("btn_buscar").classList.toggle("pendiente", !!on);
+}
+function capacidadOk(info) { return estado.personas <= info.capacidad_max; }
+function libre(info) { return info.fechas_bloqueadas_ical.length === 0 && info.reservas_propias.length === 0; }
+function disponible(slug) {
+  const info = estado.data && estado.data.glampings[slug];
+  return !!info && libre(info) && capacidadOk(info);
+}
+function precioBase(info) { return estado.personas === 1 ? info.precio_noche_1persona_cop : info.precio_noche_cop; }
+function planes() { return (estado.data?.catalogo || []).filter((c) => c.tipo === "plan"); }
+function experiencias() { return (estado.data?.catalogo || []).filter((c) => c.tipo === "experiencia"); }
+function planSel() { return planes().find((p) => p.slug === estado.plan) || null; }
+function unidadTxt(c) { return c.unidad === "persona" ? "por persona" : "c/u"; }
+
+function totales() {
+  let alojamiento = 0;
+  if (estado.modo === "desconexion" && estado.glamping) alojamiento = precioBase(estado.data.glampings[estado.glamping]) * estado.noches;
+  if (estado.modo === "pareja" && planSel() && estado.glamping) alojamiento = planSel().precio_cop * estado.noches;
+  const lineasExp = Object.entries(estado.exps).map(([slug, cantidad]) => {
+    const c = experiencias().find((x) => x.slug === slug);
+    return c ? { slug, nombre: c.nombre, cantidad, subtotal: c.precio_cop * cantidad } : null;
+  }).filter(Boolean);
+  const exps = lineasExp.reduce((s, l) => s + l.subtotal, 0);
+  return { alojamiento, exps, lineasExp, total: alojamiento + exps };
+}
+
+async function cotizar() {
   const desde = document.getElementById("f_llegada").value;
   const hasta = document.getElementById("f_salida").value;
-  const personas = Number(document.getElementById("f_personas").value);
   const msg = document.getElementById("msg_paso1");
   msg.innerHTML = "";
+  estado.personas = Number(document.getElementById("f_personas").value);
   if (!desde || !hasta || hasta <= desde) {
-    msg.innerHTML = '<div class="msg err">Elige fechas válidas (salida después de llegada).</div>';
+    msg.innerHTML = '<div class="msg err">Elige llegada y salida para cotizar.</div>';
+    marcarPendiente(true);
     return;
   }
   if (desde <= hoyBogota()) {
     msg.innerHTML = '<div class="msg err">La llegada debe ser mínimo mañana, no se admiten reservas para hoy.</div>';
     return;
   }
+  // Mismas fechas ya consultadas: solo se recalcula (personas, selección).
+  if (estado.data && estado.desde === desde && estado.hasta === hasta) {
+    marcarPendiente(false);
+    pintarTodo();
+    return;
+  }
 
+  const miConsulta = ++ultimaConsulta;
+  const btn = document.getElementById("btn_buscar");
+  btn.disabled = true;
+  document.getElementById("btn_buscar_txt").textContent = "Cotizando";
+  document.getElementById("btn_buscar_ico").outerHTML = '<span id="btn_buscar_ico" class="cotizando" aria-hidden="true"></span>';
   try {
     const res = await fetch(`${API}/disponibilidad?desde=${desde}&hasta=${hasta}`);
     const data = await res.json();
+    if (miConsulta !== ultimaConsulta) return; // llegó una consulta más nueva
     if (!res.ok) throw new Error(data.error || "Error consultando disponibilidad");
-    estado.disponibilidad = data;
-    estado.desde = desde; estado.hasta = hasta; estado.personas = personas;
-
-    const noches = Math.round((new Date(hasta) - new Date(desde)) / 86400000);
-    const cont = document.getElementById("lista_glampings");
-    cont.innerHTML = "";
-    for (const [slug, info] of Object.entries(data.glampings)) {
-      const bloqueado = info.fechas_bloqueadas_ical.length > 0 || info.reservas_propias.length > 0;
-      const disponible = !bloqueado && personas <= info.capacidad_max;
-      const precioNoche = personas === 1 ? info.precio_noche_1persona_cop : info.precio_noche_cop;
-      const div = document.createElement("div");
-      div.className = "glamping " + (disponible ? "ok" : "no");
-      div.innerHTML = `
-        <div style="flex:1">
-          <h3 style="font-size:18px">${info.nombre}</h3>
-          <span class="chip ${disponible ? 'ok' : 'no'}">${disponible ? '● Disponible' : 'No disponible'}</span>
-        </div>
-        <div style="text-align:right">
-          <b>${fmtCOP(precioNoche * noches)}</b>
-          <div><small class="mut">${noches} noche(s) · ${personas} persona(s)${personas === 1 ? ' · tarifa individual' : ''}</small></div>
-        </div>`;
-      if (disponible) {
-        div.addEventListener("click", () => {
-          document.querySelectorAll(".glamping").forEach(g => g.classList.remove("sel"));
-          div.classList.add("sel");
-          estado.glamping = slug;
-          estado.precio_noche = precioNoche;
-          estado.noches = noches;
-          document.getElementById("btn_a_datos").disabled = false;
-        });
-      }
-      cont.appendChild(div);
-    }
+    estado.data = data;
+    estado.desde = desde; estado.hasta = hasta;
+    estado.noches = Math.round((new Date(hasta) - new Date(desde)) / 86400000);
+    marcarPendiente(false);
+    pintarTodo();
+    document.getElementById("catalogo").style.display = "block";
   } catch (e) {
     msg.innerHTML = `<div class="msg err">${e.message}</div>`;
+  } finally {
+    if (miConsulta === ultimaConsulta) {
+      btn.disabled = false;
+      document.getElementById("btn_buscar_txt").textContent = "Cotizar";
+      document.getElementById("btn_buscar_ico").outerHTML = '<svg id="btn_buscar_ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+    }
   }
+}
+
+function sanearSeleccion() {
+  // Si cambian personas/fechas, lo elegido puede dejar de ser válido.
+  if (estado.glamping && !disponible(estado.glamping)) estado.glamping = null;
+  if (estado.modo === "pareja") {
+    const p = planSel();
+    if (!p || (p.solo_personas && estado.personas !== p.solo_personas)) { estado.plan = null; estado.modo = null; estado.glamping = null; }
+    else if (!estado.glamping) {
+      const primero = Object.keys(estado.data.glampings).find(disponible);
+      if (primero) estado.glamping = primero; else { estado.plan = null; estado.modo = null; }
+    }
+  }
+  if (estado.modo === "desconexion" && !estado.glamping) estado.modo = null;
+  for (const slug of Object.keys(estado.exps)) {
+    if (!experiencias().some((c) => c.slug === slug)) delete estado.exps[slug];
+  }
+}
+
+function pintarTodo() {
+  sanearSeleccion();
+  pintarDesconexion();
+  pintarPlanes();
+  pintarExperiencias();
+  pintarBarra();
+}
+
+function pintarDesconexion() {
+  const cont = document.getElementById("lista_glampings");
+  const bloqueado = estado.modo === "pareja";
+  document.getElementById("aviso_desconexion").classList.toggle("on", bloqueado);
+  cont.innerHTML = "";
+  for (const [slug, info] of Object.entries(estado.data.glampings)) {
+    const ok = disponible(slug);
+    const sel = estado.modo === "desconexion" && estado.glamping === slug;
+    const motivo = !libre(info) ? "No disponible en esas fechas" : (!capacidadOk(info) ? `Máximo ${info.capacidad_max} personas` : "");
+    const div = document.createElement("div");
+    div.className = "glamping " + (ok ? (bloqueado ? "bloq" : "ok") : "no") + (sel ? " sel" : "");
+    div.innerHTML = `
+      <img src="img/glampings/${slug}/portada.webp" alt="" loading="lazy">
+      <div style="flex:1">
+        <h3 style="font-size:18px">${info.nombre}</h3>
+        <span class="chip ${ok ? "ok" : "no"}">${ok ? "● Disponible" : motivo}</span>
+      </div>
+      <div style="text-align:right">
+        <b>${fmtCOP(precioBase(info) * estado.noches)}</b>
+        <div><small class="mut">${estado.noches} noche(s) · ${estado.personas} persona(s)${estado.personas === 1 ? " · tarifa individual" : ""}</small></div>
+        ${ok && !bloqueado ? `<small style="color:var(--rojo);font-weight:700">${sel ? "✓ Elegido" : "Elegir"}</small>` : ""}
+      </div>`;
+    if (ok && !bloqueado) {
+      div.addEventListener("click", () => {
+        if (sel) { estado.glamping = null; estado.modo = null; }
+        else { estado.glamping = slug; estado.modo = "desconexion"; estado.plan = null; }
+        pintarTodo();
+      });
+    }
+    cont.appendChild(div);
+  }
+}
+
+function pintarPlanes() {
+  const cont = document.getElementById("lista_planes");
+  const bloqueado = estado.modo === "desconexion";
+  document.getElementById("aviso_pareja").classList.toggle("on", bloqueado);
+  const hayGlamping = Object.keys(estado.data.glampings).some(disponible);
+  cont.innerHTML = "";
+  for (const p of planes()) {
+    const aptoPersonas = !p.solo_personas || estado.personas === p.solo_personas;
+    const ok = aptoPersonas && hayGlamping;
+    const sel = estado.modo === "pareja" && estado.plan === p.slug;
+    const motivo = !aptoPersonas ? `Solo para ${p.solo_personas} personas` : "Sin glampings libres en esas fechas";
+    const div = document.createElement("div");
+    div.className = "plan " + (ok ? (bloqueado ? "bloq" : "ok") : "bloq") + (sel ? " sel" : "");
+    div.innerHTML = `
+      <div class="fila">
+        ${p.img ? `<img src="${p.img}" alt="" loading="lazy">` : ""}
+        <div style="flex:1">
+          <h3 style="font-size:18px">${p.nombre}</h3>
+          <small class="mut">${p.descripcion || ""}</small>
+          ${p.incluye && p.incluye.length ? `<ul>${p.incluye.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
+        </div>
+        <div style="text-align:right">
+          <b>${fmtCOP(p.precio_cop * estado.noches)}</b>
+          <div><small class="mut">${estado.noches} noche(s) · para 2</small></div>
+          ${ok && !bloqueado ? `<small style="color:var(--rojo);font-weight:700">${sel ? "✓ Elegido" : "Elegir"}</small>` : `<small class="mut">${ok ? "" : motivo}</small>`}
+        </div>
+      </div>
+      <div class="elige-glamping">
+        <label style="margin:0">¿En qué glamping?</label>
+        <div class="chips">${Object.entries(estado.data.glampings).map(([slug, info]) =>
+          `<button type="button" data-g="${slug}" ${disponible(slug) ? "" : "disabled"} class="${sel && estado.glamping === slug ? "sel" : ""}">${info.nombre}</button>`).join("")}</div>
+      </div>`;
+    if (ok && !bloqueado) {
+      div.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-g]");
+        if (chip) { e.stopPropagation(); estado.glamping = chip.dataset.g; pintarTodo(); return; }
+        if (sel) { estado.plan = null; estado.modo = null; estado.glamping = null; }
+        else {
+          estado.plan = p.slug; estado.modo = "pareja";
+          if (!estado.glamping || !disponible(estado.glamping)) estado.glamping = Object.keys(estado.data.glampings).find(disponible);
+        }
+        pintarTodo();
+      });
+    }
+    cont.appendChild(div);
+  }
+}
+
+function cantidadInicial(c) { return c.unidad === "persona" ? Math.min(Math.max(estado.personas, 1), 6) : 1; }
+
+function pintarExperiencias() {
+  const cont = document.getElementById("lista_exps");
+  cont.innerHTML = "";
+  for (const c of experiencias()) {
+    const cant = estado.exps[c.slug] || 0;
+    const div = document.createElement("div");
+    div.className = "exp" + (cant ? " sel" : "");
+    div.innerHTML = `
+      ${c.img ? `<img src="${c.img}" alt="" loading="lazy">` : ""}
+      <div class="cuerpo">
+        <b>${c.nombre}</b>
+        <small>${c.descripcion || ""}</small>
+        <div class="pie">
+          <span><b style="font-size:14px">${fmtCOP(c.precio_cop)}</b> <small>${unidadTxt(c)}</small></span>
+          ${cant
+            ? `<div class="stepper"><button type="button" data-a="-" aria-label="Quitar uno">−</button><span>${cant}</span><button type="button" data-a="+" aria-label="Agregar uno">+</button></div>`
+            : `<button type="button" class="agregar" data-a="add">+ Agregar</button>`}
+        </div>
+      </div>`;
+    div.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => {
+      const a = b.dataset.a;
+      if (a === "add") estado.exps[c.slug] = cantidadInicial(c);
+      if (a === "+") estado.exps[c.slug] = Math.min(cant + 1, 6);
+      if (a === "-") { if (cant <= 1) delete estado.exps[c.slug]; else estado.exps[c.slug] = cant - 1; }
+      pintarExperiencias();
+      pintarBarra();
+    }));
+    cont.appendChild(div);
+  }
+}
+
+function pintarBarra() {
+  const t = totales();
+  const barra = document.getElementById("barra");
+  barra.classList.add("on");
+  const tieneEstadia = !!(estado.modo && estado.glamping);
+  document.getElementById("btn_a_datos").disabled = !tieneEstadia;
+  document.getElementById("barra_total").textContent = fmtCOP(t.total);
+  let detalle = "Elige tu glamping o experiencia en pareja";
+  if (tieneEstadia) {
+    const nombre = estado.modo === "pareja" ? `${planSel().nombre} · ${estado.data.glampings[estado.glamping].nombre}` : estado.data.glampings[estado.glamping].nombre;
+    detalle = `${nombre} · ${estado.noches} noche(s)` + (t.lineasExp.length ? ` · ${t.lineasExp.length} experiencia(s)` : "");
+  }
+  document.getElementById("barra_detalle").textContent = detalle;
+}
+
+document.getElementById("btn_buscar").addEventListener("click", () => {
+  estado.desde = null; // fuerza a volver a consultar disponibilidad
+  cotizar();
+});
+document.getElementById("f_personas").addEventListener("change", () => {
+  const listas = document.getElementById("f_llegada").value && document.getElementById("f_salida").value;
+  if (listas) cotizar(); else marcarPendiente(true);
 });
 
-document.getElementById("btn_a_datos").addEventListener("click", () => irA("paso2"));
+// Aviso al continuar si no lleva experiencias
+function sugerencias() {
+  const preferidas = estado.modo === "pareja" || estado.personas === 2
+    ? ["cena-romantica", "masaje-completo", "fogata-maridaje"]
+    : ["trekking", "fogata-maridaje", "picnic"];
+  return preferidas.map((s) => experiencias().find((c) => c.slug === s)).filter(Boolean);
+}
+function abrirModalExps() {
+  const cont = document.getElementById("modal_sugerencias");
+  cont.innerHTML = sugerencias().map((c) => `
+    <div class="sug">
+      ${c.img ? `<img src="${c.img}" alt="">` : ""}
+      <div><b>${c.nombre}</b><br><small class="mut">${fmtCOP(c.precio_cop)} ${unidadTxt(c)}</small></div>
+      <button type="button" class="agregar" data-s="${c.slug}">+ Agregar</button>
+    </div>`).join("");
+  cont.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => {
+    const c = experiencias().find((x) => x.slug === b.dataset.s);
+    estado.exps[c.slug] = cantidadInicial(c);
+    cerrarModalExps();
+    pintarExperiencias(); pintarBarra();
+    irAPaso2();
+  }));
+  document.getElementById("modal_exps").classList.add("on");
+}
+function cerrarModalExps() { document.getElementById("modal_exps").classList.remove("on"); }
+function irAPaso2() { irA("paso2"); window.scrollTo(0, 0); }
+
+document.getElementById("btn_a_datos").addEventListener("click", () => {
+  if (!estado.modo || !estado.glamping) return;
+  if (Object.keys(estado.exps).length === 0 && experiencias().length) abrirModalExps();
+  else irAPaso2();
+});
+document.getElementById("modal_seguir").addEventListener("click", () => { cerrarModalExps(); irAPaso2(); });
+document.getElementById("modal_ver_todas").addEventListener("click", () => {
+  cerrarModalExps();
+  document.getElementById("seccion_exps").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.getElementById("modal_exps").addEventListener("click", (e) => { if (e.target.id === "modal_exps") cerrarModalExps(); });
 document.getElementById("btn_atras_1").addEventListener("click", () => irA("paso1"));
 document.getElementById("btn_atras_2").addEventListener("click", () => irA("paso2"));
 
@@ -331,14 +662,18 @@ document.getElementById("btn_a_pago").addEventListener("click", () => {
 });
 
 function pintarResumen() {
-  const total = estado.precio_noche * estado.noches;
-  const abonoMonto = Math.round(total * estado.abono / 100);
+  const t = totales();
+  const abonoMonto = Math.round(t.total * estado.abono / 100);
+  const g = estado.data.glampings[estado.glamping];
+  const titulo = estado.modo === "pareja" ? `${planSel().nombre} · ${g.nombre}` : g.nombre;
   document.getElementById("resumen_reserva").innerHTML = `
-    <h3>${estado.glamping}</h3>
-    <div class="r"><span>${estado.desde} → ${estado.hasta}</span><span>${estado.noches} noche(s)</span></div>
-    <div class="r"><b>Total estadía</b><b>${fmtCOP(total)}</b></div>
+    <h3>${titulo}</h3>
+    <div class="r"><span>${fmtFechaCorta(estado.desde)} → ${fmtFechaCorta(estado.hasta)}</span><span>${estado.noches} noche(s) · ${estado.personas} persona(s)</span></div>
+    <div class="r"><span>Alojamiento${estado.modo === "pareja" ? " y plan" : ""}</span><span>${fmtCOP(t.alojamiento)}</span></div>
+    ${t.lineasExp.map((l) => `<div class="r"><span>${l.nombre} ×${l.cantidad}</span><span>${fmtCOP(l.subtotal)}</span></div>`).join("")}
+    <div class="r" style="border-top:1px solid var(--borde);margin-top:6px;padding-top:8px"><b>Total</b><b>${fmtCOP(t.total)}</b></div>
     <div class="r" style="color:var(--rojo);font-weight:700"><span>Abono hoy (${estado.abono}%)</span><span>${fmtCOP(abonoMonto)}</span></div>
-    <div class="r"><span>Saldo en el glamping</span><span>${fmtCOP(total - abonoMonto)}</span></div>
+    <div class="r"><span>Saldo en el glamping</span><span>${fmtCOP(t.total - abonoMonto)}</span></div>
   `;
 }
 
@@ -376,6 +711,8 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
         whatsapp: estado.whatsapp,
         hora_llegada: estado.hora,
         abono_porcentaje: estado.abono,
+        plan_slug: estado.modo === "pareja" ? estado.plan : undefined,
+        experiencias: Object.entries(estado.exps).map(([slug, cantidad]) => ({ slug, cantidad })),
       }),
     });
     const data = await res.json();
