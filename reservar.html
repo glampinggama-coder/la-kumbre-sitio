@@ -388,7 +388,7 @@ function precioBase(info) {
 }
 function notaTarifa(info) {
   if (estado.personas === 1) return " · tarifa individual";
-  if (adicionales() > 0 && info.precio_persona_adicional_cop) return ` · incluye ${adicionales()} persona(s) adicional(es)`;
+  if (adicionales() > 0 && info.precio_persona_adicional_cop) return ` · +${adicionales()} adicional`;
   return "";
 }
 function planes() { return (estado.data?.catalogo || []).filter((c) => c.tipo === "plan"); }
@@ -501,8 +501,8 @@ function pintarDesconexion() {
       </div>
       <div style="text-align:right">
         <b>${fmtCOP(precioBase(info) * estado.noches)}</b>
-        <div><small class="mut">${estado.noches} noche(s) · ${estado.personas} persona(s)${notaTarifa(info)}</small></div>
-        <div><small class="mut">${fmtCOP(precioBase(info))} por noche</small></div>
+        <div><small class="mut">${estado.noches} noche(s) · ${estado.personas} pers.${notaTarifa(info)}</small></div>
+        <div><small class="mut">${fmtCOP(precioBase(info))}/noche</small></div>
         ${ok && !bloqueado ? `<small style="color:var(--rojo);font-weight:700">${sel ? "✓ Elegido" : "Elegir"}</small>` : ""}
       </div>`;
     if (ok && !bloqueado) {
