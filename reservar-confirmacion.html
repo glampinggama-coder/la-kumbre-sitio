@@ -70,6 +70,7 @@ const API = "https://vjatjvkdxuagispadnkk.supabase.co/functions/v1";
 const params = new URLSearchParams(window.location.search);
 const codigo = params.get("codigo");
 const token = params.get("token");
+const idWompi = params.get("id") || ""; // Wompi lo agrega al volver del pago
 
 function fmtCOP(n){ return "$" + Number(n).toLocaleString("es-CO"); }
 function fmtFecha(f){
@@ -111,13 +112,13 @@ async function consultar(intento){
     return;
   }
   try {
-    const res = await fetch(`${API}/consultar-reserva?codigo=${encodeURIComponent(codigo)}&token=${encodeURIComponent(token)}`);
+    const res = await fetch(`${API}/consultar-reserva?codigo=${encodeURIComponent(codigo)}&token=${encodeURIComponent(token)}${idWompi ? "&id=" + encodeURIComponent(idWompi) : ""}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "No se pudo consultar la reserva");
     pintar(data);
     lkResultado(data);
-    if (data.estado !== "confirmada" && data.estado !== "rechazada" && intento < 8) {
-      setTimeout(() => consultar(intento + 1), 3000);
+    if (data.estado !== "confirmada" && data.estado !== "rechazada" && intento < 40) {
+      setTimeout(() => consultar(intento + 1), intento < 10 ? 3000 : 6000);
     }
   } catch (e) {
     document.getElementById("cargando").innerHTML = `<h1>No pudimos cargar tu reserva</h1><p class="sub">${e.message}. Guarda el código <b>${codigo || ""}</b> y escríbenos por WhatsApp.</p>`;
