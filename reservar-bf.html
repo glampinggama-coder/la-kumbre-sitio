@@ -405,6 +405,19 @@ document.getElementById("btn_a_pago").addEventListener("click", () => {
     alert("Completa nombre, correo y WhatsApp.");
     return;
   }
+  const dig = estado.whatsapp.replace(/[\s()+\-.]/g, "");
+  if (estado.nombre.length < 2 || estado.nombre.length > 80 || /[<>]/.test(estado.nombre)) {
+    alert("Escribe tu nombre (entre 2 y 80 caracteres, sin < ni >).");
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(estado.correo) || estado.correo.length > 120) {
+    alert("Escribe un correo válido, por ejemplo nombre@dominio.com.");
+    return;
+  }
+  if (!/^\d{9,15}$/.test(dig)) {
+    alert("El WhatsApp debe tener solo números y mínimo 9 dígitos.");
+    return;
+  }
   pintarResumen();
   irA("paso3");
 });
