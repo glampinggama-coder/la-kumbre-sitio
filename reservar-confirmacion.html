@@ -21,6 +21,8 @@
   .r b{font-weight:700}
   a.wa{display:block;text-align:center;margin-top:20px;color:var(--verde);font-weight:600}
   #cargando{text-align:center;color:var(--mut)}
+  .aviso{margin-top:16px;background:#FBF6EA;border:1px solid #EAD9B5;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:var(--texto)}
+  .aviso b{color:var(--verde)}
 </style>
 </head>
 <body>
@@ -102,6 +104,7 @@ function pintar(data){
       <div class="r" style="color:var(--rojo);font-weight:700"><span>Abono pagado (${data.abono_porcentaje}%)</span><span>${fmtCOP(data.abono_monto_cop)}</span></div>
       <div class="r"><span>Saldo en el glamping</span><span>${fmtCOP(data.saldo_cop)}</span></div>
     </div>
+    ${data.estado === "confirmada" ? '<div class="aviso">📩 Te enviamos el comprobante desde <b>gama@glampinglakumbre.com</b>. Si no lo ves en unos minutos, revisa la carpeta de <b>correo no deseado</b> o spam y márcalo como <b>"No es spam"</b>. Así te llegarán bien los próximos mensajes.</div>' : ""}
     ${data.estado !== "confirmada" ? '<p class="sub" style="margin-top:16px">Si ya pagaste y esto no se actualiza en un minuto, escríbenos por WhatsApp con tu código de reserva.</p>' : ""}
   `;
 }
