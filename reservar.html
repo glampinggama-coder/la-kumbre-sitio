@@ -257,6 +257,14 @@ try { if (window.self !== window.top) lkDebug = lkDebug || /[?&]lkdebug=1/.test(
   s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + LK_GA;
   document.head.appendChild(s);
 })();
+// Client ID de GA4 (cookie _ga = GA1.<version>.<client_id>): para atar el "purchase" real que
+// manda el servidor (wompi-webhook) a la misma sesión/usuario que vio el resto del embudo.
+function lkGaClientId() {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)_ga=GA1\.\d\.(\d+\.\d+)/);
+    return m ? m[1] : null;
+  } catch (e) { return null; }
+}
 function lkEvento(nombre, params) {
   const p = Object.assign({ flujo: "cotiza_reserva" }, params || {});
   if (lkDebug) try { console.log("[lk-ga4]", nombre, p); } catch (e) {}
@@ -905,6 +913,7 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
         abono_porcentaje: estado.abono,
         plan_slug: estado.modo === "pareja" ? estado.plan : undefined,
         experiencias: Object.entries(estado.exps).map(([slug, cantidad]) => ({ slug, cantidad })),
+        ga_client_id: lkGaClientId(),
       }),
     });
     const data = await res.json();

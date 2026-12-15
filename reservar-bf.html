@@ -474,6 +474,12 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
         hora_llegada: estado.hora,
         abono_porcentaje: estado.abono,
         oferta_codigo: OFERTA || undefined,
+        ga_client_id: (function () {
+          try {
+            const m = document.cookie.match(/(?:^|;\s*)_ga=GA1\.\d\.(\d+\.\d+)/);
+            return m ? m[1] : null;
+          } catch (e) { return null; }
+        })(),
       }),
     });
     const data = await res.json();
