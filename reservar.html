@@ -860,6 +860,17 @@ document.querySelectorAll('[data-abono]').forEach(btn => {
   });
 });
 
+// Bitácora en Supabase (tabla reservas_eventos): hora en que el cliente sale hacia Wompi y qué
+// respondió Wompi. sendBeacon sobrevive a la redirección de la página; si no existe, fetch keepalive.
+function lkBitacora(evento, datos) {
+  try {
+    const cuerpo = JSON.stringify(Object.assign({ evento, pagina: location.pathname }, datos));
+    const url = `${API}/registrar-evento-pago`;
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([cuerpo], { type: "text/plain" }))) return;
+    fetch(url, { method: "POST", body: cuerpo, keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
+
 // Resultado del widget de Wompi. purchase se envía una sola vez por código (también lo envía la
 // página de confirmación si el pago redirige allá, p. ej. PSE).
 function lkPagoResultado(transaccion, carrito, codigo) {
@@ -952,6 +963,7 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
       btn.disabled = true;
       let ido = false;
       const ir = () => { if (ido) return; ido = true; window.top.location.href = urlPago; };
+      lkBitacora("salida_wompi", { codigo: data.codigo, token: data.token_gestion, modo: "redireccion" });
       lkEvento("add_payment_info", Object.assign({}, lkC, { payment_type: "wompi", modo_pago: "redireccion", event_callback: ir }));
       setTimeout(ir, 900); // por si GA4 no responde
       return;
@@ -978,8 +990,11 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
       },
     });
     lkEvento("add_payment_info", Object.assign({}, lkC, { payment_type: "wompi" }));
+    lkBitacora("salida_wompi", { codigo: data.codigo, token: data.token_gestion, modo: "widget" });
     checkout.open(function (result) {
       const transaccion = result?.transaction;
+      lkBitacora("resultado_pago", { codigo: data.codigo, token: data.token_gestion, origen: "widget",
+        id: transaccion?.id || "", estado_pago: transaccion?.status || "CERRADO", metodo_pago: transaccion?.paymentMethodType || "" });
       lkPagoResultado(transaccion, lkC, data.codigo);
       if (transaccion?.status === "APPROVED") {
         msg.innerHTML = `<div class="msg ok">¡Pago aprobado! Tu reserva ${data.codigo} quedó confirmada.</div>`;

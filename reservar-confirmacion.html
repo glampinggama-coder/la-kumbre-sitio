@@ -128,6 +128,17 @@ async function consultar(intento){
     document.getElementById("cargando").innerHTML = `<h1>No pudimos cargar tu reserva</h1><p class="sub">${esc(e.message)}. Guarda el código <b>${esc(codigo)}</b> y escríbenos por WhatsApp.</p>`;
   }
 }
+// Bitácora en Supabase: al volver de Wompi con ?id= se guarda el resultado y el motivo (una vez por transacción).
+if (codigo && token && idWompi) {
+  try {
+    const clave = "lk_bitacora_" + idWompi;
+    if (!sessionStorage.getItem(clave)) {
+      sessionStorage.setItem(clave, "1");
+      fetch(`${API}/registrar-evento-pago`, { method: "POST", keepalive: true,
+        body: JSON.stringify({ evento: "resultado_pago", codigo, token, id: idWompi, origen: "confirmacion", pagina: location.pathname }) }).catch(() => {});
+    }
+  } catch (e) {}
+}
 consultar(0);
 </script>
 </body>
