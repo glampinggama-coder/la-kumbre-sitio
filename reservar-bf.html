@@ -173,6 +173,8 @@ function maxSalidaBF(llegadaStr){
 }
 
 const estado = { disponibilidad: null, glamping: null, abono: OFERTA ? BF.abono : 30, reserva: null };
+// Evita mandar la alerta de "interés" más de una vez por visita (si da Continuar, Volver y Continuar de nuevo).
+let lkYaAvisoInteres = false;
 
 function fmtCOP(n){ return "$" + Number(n).toLocaleString("es-CO"); }
 function irA(paso){
@@ -420,6 +422,26 @@ document.getElementById("btn_a_pago").addEventListener("click", () => {
   }
   pintarResumen();
   irA("paso3");
+
+  // Avisa al dueño apenas alguien llega aquí (aún sin pagar): si cierra la pestaña antes de
+  // "Pagar abono", este es el único rastro que queda de sus datos de contacto.
+  if (!lkYaAvisoInteres) {
+    lkYaAvisoInteres = true;
+    fetch(`${API}/alerta-interes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nombre: estado.nombre,
+        correo: estado.correo,
+        whatsapp: estado.whatsapp,
+        glamping: estado.glamping,
+        fecha_llegada: estado.desde,
+        fecha_salida: estado.hasta,
+        personas: estado.personas,
+        modo: "black_friday",
+      }),
+    }).catch(() => {});
+  }
 });
 
 function pintarResumen() {
@@ -474,6 +496,12 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
         hora_llegada: estado.hora,
         abono_porcentaje: estado.abono,
         oferta_codigo: OFERTA || undefined,
+        ga_client_id: (function () {
+          try {
+            const m = document.cookie.match(/(?:^|;\s*)_ga=GA1\.\d\.(\d+\.\d+)/);
+            return m ? m[1] : null;
+          } catch (e) { return null; }
+        })(),
       }),
     });
     const data = await res.json();

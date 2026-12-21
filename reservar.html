@@ -257,6 +257,17 @@ try { if (window.self !== window.top) lkDebug = lkDebug || /[?&]lkdebug=1/.test(
   s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + LK_GA;
   document.head.appendChild(s);
 })();
+// Evita mandar la alerta de "interés" más de una vez por visita (si da Continuar, Volver y Continuar de nuevo).
+let lkYaAvisoInteres = false;
+
+// Client ID de GA4 (cookie _ga = GA1.<version>.<client_id>): para atar el "purchase" real que
+// manda el servidor (wompi-webhook) a la misma sesión/usuario que vio el resto del embudo.
+function lkGaClientId() {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)_ga=GA1\.\d\.(\d+\.\d+)/);
+    return m ? m[1] : null;
+  } catch (e) { return null; }
+}
 function lkEvento(nombre, params) {
   const p = Object.assign({ flujo: "cotiza_reserva" }, params || {});
   if (lkDebug) try { console.log("[lk-ga4]", nombre, p); } catch (e) {}
@@ -833,6 +844,27 @@ document.getElementById("btn_a_pago").addEventListener("click", () => {
   pintarResumen();
   irA("paso3");
   lkEvento("reserva_datos_completos", Object.assign(lkCarrito(), { modo: estado.modo }));
+
+  // Avisa al dueño apenas alguien llega aquí (aún sin pagar): si cierra la pestaña antes de
+  // "Pagar abono", este es el único rastro que queda de sus datos de contacto.
+  if (!lkYaAvisoInteres) {
+    lkYaAvisoInteres = true;
+    fetch(`${API}/alerta-interes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nombre: estado.nombre,
+        correo: estado.correo,
+        whatsapp: estado.whatsapp,
+        glamping: estado.glamping,
+        glamping_2: estado.glamping2,
+        fecha_llegada: estado.desde,
+        fecha_salida: estado.hasta,
+        personas: estado.personas,
+        modo: estado.modo,
+      }),
+    }).catch(() => {});
+  }
 });
 
 function pintarResumen() {
@@ -916,6 +948,7 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
         abono_porcentaje: estado.abono,
         plan_slug: estado.modo === "pareja" ? estado.plan : undefined,
         experiencias: Object.entries(estado.exps).map(([slug, cantidad]) => ({ slug, cantidad })),
+        ga_client_id: lkGaClientId(),
       }),
     });
     const data = await res.json();
