@@ -471,9 +471,11 @@ function ponerFecha(hiddenId, btnId, fecha) {
   btn.querySelector("span").textContent = fmtFechaCorta(fecha);
   btn.classList.remove("vacio");
 }
+// Las noches del bloque van juntas, pero se puede llegar en la última si la estadía sigue hacia
+// adelante (p. ej. 25, 26 y 27 dic). No se vende: salir a mitad del bloque, ni solo la última noche.
 function bloqueIncompleto(desde, hasta, bloques) {
   return (bloques || []).find((b) => desde <= b.ultima_noche && hasta > b.primera_noche &&
-    (desde > b.primera_noche || hasta <= b.ultima_noche)) || null;
+    (hasta <= b.ultima_noche || (desde > b.primera_noche && hasta <= sumarDias(b.ultima_noche, 1)))) || null;
 }
 // Devuelve true (y muestra el aviso) si las fechas parten un bloque.
 function revisarBloque() {
@@ -481,17 +483,19 @@ function revisarBloque() {
   const b = bloqueIncompleto(estado.desde, estado.hasta, estado.data && estado.data.bloques);
   if (!b) return false;
   lkEvento("reserva_bloque_festivo", { bloque: b.nombre });
-  const llegada = estado.desde < b.primera_noche ? estado.desde : b.primera_noche;
   const finBloque = sumarDias(b.ultima_noche, 1);
-  const salida = estado.hasta > finBloque ? estado.hasta : finBloque;
-  const puede = llegada > hoyBogota();
-  msg.innerHTML = `<div class="msg warn"><b>${b.nombre}:</b> las noches del ${fmtFechaCorta(b.primera_noche)} y ${fmtFechaCorta(b.ultima_noche)} solo se reservan juntas.` +
-    (puede ? ` <button type="button" class="btn-ajuste" id="btn_ajustar_bloque">Llegar ${fmtFechaCorta(llegada)} y salir ${fmtFechaCorta(salida)}</button>` : "") + `</div>`;
-  if (puede) document.getElementById("btn_ajustar_bloque").addEventListener("click", () => {
-    ponerFecha("f_llegada", "f_llegada_btn", llegada);
-    ponerFecha("f_salida", "f_salida_btn", salida);
+  const opciones = [];
+  const juntas = estado.desde < b.primera_noche ? estado.desde : b.primera_noche;
+  if (juntas > hoyBogota()) opciones.push([juntas, finBloque]);
+  if (estado.desde > b.primera_noche) opciones.push([estado.desde, sumarDias(finBloque, 1)]);
+  msg.innerHTML = `<div class="msg warn"><b>${b.nombre}:</b> las noches del ${fmtFechaCorta(b.primera_noche)} y ${fmtFechaCorta(b.ultima_noche)} se reservan juntas, o llegas el ${fmtFechaCorta(b.ultima_noche)} y te quedas al menos una noche más.` +
+    opciones.map(([l, s], i) => ` <button type="button" class="btn-ajuste" data-op="${i}">Llegar ${fmtFechaCorta(l)} y salir ${fmtFechaCorta(s)}</button>`).join("") + `</div>`;
+  msg.querySelectorAll("[data-op]").forEach((btn) => btn.addEventListener("click", () => {
+    const [l, s] = opciones[Number(btn.dataset.op)];
+    ponerFecha("f_llegada", "f_llegada_btn", l);
+    ponerFecha("f_salida", "f_salida_btn", s);
     cotizar();
-  });
+  }));
   estado.modo = null; estado.glamping = null; estado.glamping2 = null; estado.plan = null;
   document.getElementById("catalogo").style.display = "none";
   document.getElementById("barra").classList.remove("on");
