@@ -23,7 +23,7 @@
   .fecha-btn{width:100%;border:1.5px solid var(--borde);border-radius:10px;padding:11px 12px;min-height:48px;font-size:16px;font-family:inherit;background:#fff;color:var(--texto);text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
   .fecha-btn.vacio{color:#9B9B93}
   .fecha-btn .ico{flex:0 0 auto;color:var(--verde)}
-  .cal-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:0 12px 32px rgba(37,42,38,0.25);padding:14px;width:272px;display:none}
+  .cal-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:0 12px 32px rgba(37,42,38,0.25);padding:14px;width:min(272px,calc(100vw - 16px));display:none}
   .cal-pop.abierto{display:block}
   .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .cal-head b{font-size:14px;color:var(--verde);text-transform:capitalize}
@@ -113,6 +113,24 @@
   .err-campo{display:none;margin-top:6px;font-size:13px;font-weight:600;line-height:1.3;color:var(--rojo)}
   .con-error input{border-color:var(--rojo);background:#FBF1EC}
   .con-error .err-campo{display:block}
+  .abonos{display:flex;gap:8px}
+  .abonos > div{flex:1;min-width:0}
+  .abonos .btn{width:100%;height:100%;padding:10px 6px;line-height:1.2;background:transparent;color:var(--verde);border:2px solid var(--borde)}
+  #btn_pagar{white-space:normal}
+  /* Celular: menos aire para que cada paso quepa con su botón a la vista */
+  @media (max-width:520px){
+    main{padding:14px 14px 0}
+    .pasos{margin-bottom:12px}
+    .paso h1{font-size:23px!important;margin-bottom:8px!important}
+    .card{padding:14px;margin-bottom:12px}
+    .fecha-btn{padding:10px;font-size:15px}
+    .barra{margin:12px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+    .resumen .r{font-size:14px;padding:3px 0;gap:10px}
+    .seccion{margin-top:20px}
+    #paso2 .row > div{flex-basis:100%}
+    .barra .btn{padding:14px 18px}
+    .abonos .btn{font-size:15px;padding:10px 4px}
+  }
   /* Modal de experiencias */
   .modal{position:fixed;inset:0;background:rgba(37,42,38,.55);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:16px}
   .modal.on{display:flex}
@@ -221,21 +239,22 @@
     <div class="card resumen" id="resumen_reserva"></div>
     <div class="card">
       <label>¿Cuánto abonas hoy?</label>
-      <div class="row">
-        <div><button class="btn" style="width:100%;background:transparent;color:var(--verde);border:2px solid var(--verde)" data-abono="30" type="button">30% (mínimo)</button></div>
-        <div><button class="btn" style="width:100%;background:transparent;color:var(--verde);border:2px solid var(--borde)" data-abono="50" type="button">50%</button></div>
-        <div><button class="btn" style="width:100%;background:transparent;color:var(--verde);border:2px solid var(--borde)" data-abono="100" type="button">100%</button></div>
+      <div class="abonos">
+        <div><button class="btn" style="border-color:var(--verde)" data-abono="30" type="button">30% (mínimo)</button></div>
+        <div><button class="btn" data-abono="50" type="button">50%</button></div>
+        <div><button class="btn" data-abono="100" type="button">100%</button></div>
       </div>
       <label style="margin-top:16px;display:flex;gap:8px;align-items:flex-start;font-weight:400">
         <input type="checkbox" id="d_acepta" checked style="width:auto;margin-top:3px">
         <span style="font-size:14px">Acepto la política de cancelación y devolución: cancelar con 7 días o más de anticipación devuelve el abono menos comisión de Wompi, 4×1.000 y retención en la fuente. Con menos de 7 días no hay devolución.</span>
       </label>
-      <div style="text-align:center;margin-top:16px" id="zona_pago">
-        <button class="btn" id="btn_pagar" type="button" style="font-size:18px;padding:18px 36px;box-shadow:0 8px 20px rgba(52,69,54,0.35);width:100%">Pagar abono →</button>
-      </div>
       <div id="msg_paso3"></div>
     </div>
     <button class="btn" style="background:transparent;color:var(--verde);border:1.5px solid var(--verde)" id="btn_atras_2" type="button">← Volver</button>
+    <div class="barra on" id="zona_pago">
+      <div class="tot"><small id="pago_pct"></small><b id="pago_monto">$0</b></div>
+      <button class="btn" id="btn_pagar" type="button">Pagar abono →</button>
+    </div>
   </section>
 
 </main>
@@ -410,6 +429,11 @@ function crearCalendario(btnId, hiddenId, getMin, alCambiar) {
     }
     render();
     pop.classList.add("abierto");
+    // En pantallas angostas el calendario de salida se salía por la derecha: se corre hasta que quepa.
+    pop.style.left = "0px";
+    const caja = pop.getBoundingClientRect(), ancho = document.documentElement.clientWidth;
+    pop.style.left = Math.max(8 - caja.left, Math.min(0, ancho - 8 - caja.right)) + "px";
+    pop.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function cerrar() { pop.classList.remove("abierto"); }
 
@@ -870,7 +894,7 @@ document.getElementById("btn_a_pago").addEventListener("click", () => {
   estado.whatsapp = document.getElementById("d_whatsapp").value.trim();
   estado.hora = document.getElementById("d_hora").value;
   pintarResumen();
-  irA("paso3");
+  irA("paso3"); window.scrollTo(0, 0);
   lkEvento("reserva_datos_completos", Object.assign(lkCarrito(), { modo: estado.modo }));
 
   // Avisa al dueño apenas alguien llega aquí (aún sin pagar): si cierra la pestaña antes de
@@ -900,6 +924,8 @@ function pintarResumen() {
   const abonoMonto = Math.round(t.total * estado.abono / 100);
   const g = estado.data.glampings[estado.glamping];
   const titulo = estado.modo === "pareja" ? `${planSel().nombre} · ${g.nombre}` : nombresGlampings();
+  document.getElementById("pago_pct").textContent = `Abono hoy (${estado.abono}%)`;
+  document.getElementById("pago_monto").textContent = fmtCOP(abonoMonto);
   document.getElementById("resumen_reserva").innerHTML = `
     <h3>${titulo}</h3>
     <div class="r"><span>${fmtFechaCorta(estado.desde)} → ${fmtFechaCorta(estado.hasta)}</span><span>${estado.noches} noche(s) · ${estado.personas} persona(s)</span></div>
@@ -910,6 +936,12 @@ function pintarResumen() {
     <div class="r"><span>Saldo en el glamping</span><span>${fmtCOP(t.total - abonoMonto)}</span></div>
   `;
 }
+
+// El botón de pagar va en la barra fija: si sale un aviso o error, se trae a la vista.
+new MutationObserver(() => {
+  const msg = document.getElementById("msg_paso3");
+  if (msg.textContent) msg.scrollIntoView({ behavior: "smooth", block: "center" });
+}).observe(document.getElementById("msg_paso3"), { childList: true });
 
 document.querySelectorAll('[data-abono]').forEach(btn => {
   btn.addEventListener('click', () => {
