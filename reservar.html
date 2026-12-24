@@ -109,6 +109,10 @@
   .barra .tot{display:flex;flex-direction:column;line-height:1.2}
   .barra .tot b{font-size:20px;color:var(--verde)}
   .barra .tot small{color:var(--mut);font-size:12px}
+  /* Error junto a cada campo (paso 2) */
+  .err-campo{display:none;margin-top:6px;font-size:13px;font-weight:600;line-height:1.3;color:var(--rojo)}
+  .con-error input{border-color:var(--rojo);background:#FBF1EC}
+  .con-error .err-campo{display:block}
   /* Modal de experiencias */
   .modal{position:fixed;inset:0;background:rgba(37,42,38,.55);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:16px}
   .modal.on{display:flex}
@@ -197,16 +201,17 @@
     <h1 style="font-size:28px">2 · Tus datos</h1>
     <div class="card">
       <div class="row">
-        <div><label>Nombre completo</label><input type="text" id="d_nombre" autocomplete="name"></div>
-        <div><label>Correo</label><input type="email" id="d_correo" autocomplete="email" inputmode="email"></div>
+        <div><label>Nombre completo</label><input type="text" id="d_nombre" autocomplete="name" aria-describedby="d_nombre_err"><div class="err-campo" id="d_nombre_err" role="alert"></div></div>
+        <div><label>Correo</label><input type="email" id="d_correo" autocomplete="email" inputmode="email" aria-describedby="d_correo_err"><div class="err-campo" id="d_correo_err" role="alert"></div></div>
       </div>
       <div class="row" style="margin-top:12px">
-        <div><label>WhatsApp</label><input type="tel" id="d_whatsapp" placeholder="3XXXXXXXXX" autocomplete="tel" inputmode="tel"></div>
+        <div><label>WhatsApp</label><input type="tel" id="d_whatsapp" placeholder="3XXXXXXXXX" autocomplete="tel" inputmode="tel" aria-describedby="d_whatsapp_err"><div class="err-campo" id="d_whatsapp_err" role="alert"></div></div>
         <div><label>Hora estimada de llegada</label><select id="d_hora"><option value="14:00">2:00 p.m.</option><option value="15:00">3:00 p.m.</option><option value="16:00">4:00 p.m.</option><option value="17:00">5:00 p.m.</option><option value="18:00">6:00 p.m.</option><option value="19:00">7:00 p.m.</option><option value="20:00">8:00 p.m.</option></select></div>
       </div>
     </div>
-    <div style="display:flex;justify-content:space-between">
-      <button class="btn" style="background:transparent;color:var(--verde);border:1.5px solid var(--verde)" id="btn_atras_1" type="button">← Volver</button>
+    <button class="btn" style="background:transparent;color:var(--verde);border:1.5px solid var(--verde)" id="btn_atras_1" type="button">← Volver</button>
+    <div class="barra on">
+      <div class="tot"><small>Total de tu estadía</small><b id="datos_total">$0</b><small id="datos_abono"></small></div>
       <button class="btn" id="btn_a_pago" type="button">Continuar →</button>
     </div>
   </section>
@@ -800,7 +805,15 @@ function abrirModalExps() {
   lkEvento("reserva_sugerencia_vista", {});
 }
 function cerrarModalExps() { document.getElementById("modal_exps").classList.remove("on"); }
+// Total y abono mínimo a la vista mientras la persona llena sus datos (mismo cálculo del paso 3).
+const ABONO_MINIMO = 30;
+function pintarTotalDatos() {
+  const total = totales().total;
+  document.getElementById("datos_total").textContent = fmtCOP(total);
+  document.getElementById("datos_abono").innerHTML = `Abono desde ${ABONO_MINIMO}%: <b style="font-size:inherit;color:var(--rojo);white-space:nowrap">${fmtCOP(Math.round(total * ABONO_MINIMO / 100))}</b>`;
+}
 function irAPaso2() {
+  pintarTotalDatos();
   irA("paso2"); window.scrollTo(0, 0);
   lkEvento("begin_checkout", Object.assign(lkCarrito(), { modo: estado.modo }));
 }
@@ -819,28 +832,43 @@ document.getElementById("modal_exps").addEventListener("click", (e) => { if (e.t
 document.getElementById("btn_atras_1").addEventListener("click", () => irA("paso1"));
 document.getElementById("btn_atras_2").addEventListener("click", () => irA("paso2"));
 
+// Validación del paso 2: cada regla devuelve el mensaje de error, o "" si el dato está bien.
+const REGLAS_DATOS = {
+  d_nombre: (v) => !v ? "Escribe tu nombre."
+    : v.length < 2 || v.length > 80 || /[<>]/.test(v) ? "Usa entre 2 y 80 letras, sin < ni >." : "",
+  d_correo: (v) => !v ? "Escribe tu correo."
+    : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || v.length > 120 ? "Revisa el correo. Ej.: nombre@correo.com" : "",
+  d_whatsapp: (v) => !v ? "Escribe tu WhatsApp."
+    : !/^\d{9,15}$/.test(v.replace(/[\s()+\-.]/g, "")) ? "Solo números, mínimo 9 dígitos." : "",
+};
+// Pinta (o quita) el error junto al campo. Devuelve true si el dato está bien.
+function validarCampo(id) {
+  const input = document.getElementById(id);
+  const error = REGLAS_DATOS[id](input.value.trim());
+  input.parentElement.classList.toggle("con-error", !!error);
+  input.setAttribute("aria-invalid", error ? "true" : "false");
+  const caja = document.getElementById(id + "_err");
+  if (caja.textContent !== error) caja.textContent = error;
+  return !error;
+}
+// Los errores salen al dar Continuar; desde ahí se actualizan mientras la persona corrige.
+Object.keys(REGLAS_DATOS).forEach((id) => {
+  const input = document.getElementById(id);
+  input.addEventListener("input", () => { if (input.getAttribute("aria-invalid") === "true") validarCampo(id); });
+});
+
 document.getElementById("btn_a_pago").addEventListener("click", () => {
+  const malos = Object.keys(REGLAS_DATOS).filter((id) => !validarCampo(id));
+  if (malos.length) {
+    const primero = document.getElementById(malos[0]);
+    primero.focus({ preventScroll: true });
+    primero.parentElement.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   estado.nombre = document.getElementById("d_nombre").value.trim();
   estado.correo = document.getElementById("d_correo").value.trim();
   estado.whatsapp = document.getElementById("d_whatsapp").value.trim();
   estado.hora = document.getElementById("d_hora").value;
-  if (!estado.nombre || !estado.correo || !estado.whatsapp) {
-    alert("Completa nombre, correo y WhatsApp.");
-    return;
-  }
-  const dig = estado.whatsapp.replace(/[\s()+\-.]/g, "");
-  if (estado.nombre.length < 2 || estado.nombre.length > 80 || /[<>]/.test(estado.nombre)) {
-    alert("Escribe tu nombre (entre 2 y 80 caracteres, sin < ni >).");
-    return;
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(estado.correo) || estado.correo.length > 120) {
-    alert("Escribe un correo válido, por ejemplo nombre@dominio.com.");
-    return;
-  }
-  if (!/^\d{9,15}$/.test(dig)) {
-    alert("El WhatsApp debe tener solo números y mínimo 9 dígitos.");
-    return;
-  }
   pintarResumen();
   irA("paso3");
   lkEvento("reserva_datos_completos", Object.assign(lkCarrito(), { modo: estado.modo }));
