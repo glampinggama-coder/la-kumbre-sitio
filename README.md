@@ -34,7 +34,8 @@ Luego, en Netlify › Domain settings, conectar `glampinglakumbre.com`.
 ## Dónde se edita el contenido
 
 - Textos fijos: directamente en el HTML dentro de `<template id="tpl">`.
-- Listas (glampings, experiencias, precios, preguntas, carta, lugares): en el bloque `<script id="logic">` al final de cada página.
+- **Precios de alojamiento, planes y experiencias**: en la base de datos (Supabase "reservas glamping"), no en el HTML. `precios.js` los trae al cargar y tiene un respaldo por si la base no responde.
+- Listas (glampings, experiencias, preguntas, carta, lugares): en el bloque `<script id="logic">` al final de cada página.
 - Si editas el `<template>`, el bloque pre-renderizado en `<div id="app">` se reemplaza al cargar; para SEO, vuelve a generarlo o pídeselo a Claude Code.
 
 ## Pendientes
