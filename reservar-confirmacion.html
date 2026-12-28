@@ -89,6 +89,7 @@ function pintar(data){
   let titulo = "Estamos confirmando tu pago";
   if (data.estado === "confirmada") { chip = '<span class="chip ok">Reserva confirmada</span>'; titulo = "¡Gracias, " + esc(data.nombre) + "!"; }
   else if (data.estado === "rechazada") { chip = '<span class="chip err">Pago rechazado</span>'; titulo = "El pago no se completó"; }
+  else if (data.estado === "pagada_sin_cupo") { chip = '<span class="chip warn">Pago recibido, fecha por acordar</span>'; titulo = "Recibimos tu pago, pero esa fecha se acaba de ocupar"; }
 
   cont.innerHTML = `
     <h1 style="text-align:center">${titulo}</h1>
@@ -106,7 +107,7 @@ function pintar(data){
       <div class="r"><span>Saldo en el glamping</span><span>${fmtCOP(data.saldo_cop)}</span></div>
     </div>
     ${data.estado === "confirmada" ? '<div class="aviso">📩 Te enviamos el comprobante desde <b>gama@glampinglakumbre.com</b>. Si no lo ves en unos minutos, revisa la carpeta de <b>correo no deseado</b> o spam y márcalo como <b>"No es spam"</b>. Así te llegarán bien los próximos mensajes.</div>' : ""}
-    ${data.estado !== "confirmada" ? '<p class="sub" style="margin-top:16px">Si ya pagaste y esto no se actualiza en un minuto, escríbenos por WhatsApp con tu código de reserva.</p>' : ""}
+    ${data.estado === "pagada_sin_cupo" ? '<p class="sub" style="margin-top:16px">Tu tiempo de reserva venció antes de que entrara el pago y otra persona tomó la fecha. Tu dinero está seguro: te escribimos para ofrecerte otra fecha u otro glamping, o devolverte el abono. También puedes escribirnos por WhatsApp con tu código.</p>' : data.estado !== "confirmada" ? '<p class="sub" style="margin-top:16px">Si ya pagaste y esto no se actualiza en un minuto, escríbenos por WhatsApp con tu código de reserva.</p>' : ""}
   `;
 }
 
@@ -121,7 +122,7 @@ async function consultar(intento){
     if (!res.ok) throw new Error(data.error || "No se pudo consultar la reserva");
     pintar(data);
     lkResultado(data);
-    if (data.estado !== "confirmada" && data.estado !== "rechazada" && intento < 40) {
+    if (data.estado !== "confirmada" && data.estado !== "rechazada" && data.estado !== "pagada_sin_cupo" && intento < 40) {
       setTimeout(() => consultar(intento + 1), intento < 10 ? 3000 : 6000);
     }
   } catch (e) {
