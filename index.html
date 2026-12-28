@@ -776,8 +776,8 @@ h1{font-size:38px!important;line-height:42px!important}
 <h3 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600; color: #344536">El desayuno que nadie interrumpe</h3>
 <p style="margin: 0; font-size: 16px; line-height: 24px">Vienes solo al monte y el glamping es entero para ti.</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div style="padding: 16px; border-radius: 6px; background: #F6F1E8; display: flex; flex-direction: column; gap: 8px"><b style="font-size: 16px">Refugio La Kumbre</b><span style="font-size: 16px; font-weight: 600; color: #344536">desde $ 100.000 · noche</span><span style="font-size: 13px; line-height: 18px; color: #5C5F58">1 noche $ 140.000 · 2 noches $ 115.000 · 3 noches o más $ 100.000</span><span style="font-size: 13px; line-height: 19px; color: #5C5F58">Incluye desayuno, zona de fogata, malla catamarán, parqueadero, caminata y descanso, WiFi personal, agua caliente, TV streaming y satelital, cocineta interna y zona BBQ.</span></div>
-<div style="padding: 16px; border-radius: 6px; background: #F6F1E8; display: flex; flex-direction: column; gap: 8px"><b style="font-size: 16px">Nómada digital</b><span style="font-size: 16px; font-weight: 600; color: #344536">desde $ 115.000 · noche</span><span style="font-size: 13px; line-height: 18px; color: #5C5F58">1 a 2 noches $ 150.000 · 3 a 5 noches $ 130.000 · 6 noches o más $ 115.000</span><span style="font-size: 13px; line-height: 19px; color: #5C5F58">Todo lo del Refugio, más escritorio ajustable, internet fibra, backup módem 4G, backup UPS y desayuno a tu puerta.</span></div>
+<div style="padding: 16px; border-radius: 6px; background: #F6F1E8; display: flex; flex-direction: column; gap: 8px"><b style="font-size: 16px">Refugio La Kumbre</b><span style="font-size: 16px; font-weight: 600; color: #344536">desde {{desdeRefugio}} · noche</span><span style="font-size: 13px; line-height: 18px; color: #5C5F58">{{tarifasRefugio}}</span><span style="font-size: 13px; line-height: 19px; color: #5C5F58">Incluye desayuno, zona de fogata, malla catamarán, parqueadero, caminata y descanso, WiFi personal, agua caliente, TV streaming y satelital, cocineta interna y zona BBQ.</span></div>
+<div style="padding: 16px; border-radius: 6px; background: #F6F1E8; display: flex; flex-direction: column; gap: 8px"><b style="font-size: 16px">Nómada digital</b><span style="font-size: 16px; font-weight: 600; color: #344536">desde {{desdeNomada}} · noche</span><span style="font-size: 13px; line-height: 18px; color: #5C5F58">{{tarifasNomada}}</span><span style="font-size: 13px; line-height: 19px; color: #5C5F58">Todo lo del Refugio, más escritorio ajustable, internet fibra, backup módem 4G, backup UPS y desayuno a tu puerta.</span></div>
 </div>
 <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5C5F58">El valor por noche baja entre más noches te quedas. Reserva en línea con abono desde el 30%.</p>
 <a href="https://wa.me/573222070120?text=%C2%A1Hola!%20Vengo%20del%20sitio%20web.%20Quisiera%20informaci%C3%B3n%20sobre%20la%20tarifa%20entre%20semana" target="_blank" rel="noopener" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; background: #344536; color: #F6F1E8; text-decoration: none; font-size: 15px; font-weight: 500">Consultar entre semana <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
@@ -1003,6 +1003,9 @@ class Component extends DCLogic {
     var self = this;
     var wa = function (t) { return 'https://wa.me/573222070120?text=' + encodeURIComponent('¡Hola! Vengo del sitio web. Quisiera información sobre ' + t); };
     var setV = function (k) { return function (e) { var o = {}; o[k] = e.target.value; self.setState(o); }; };
+    var P = window.lkPrecio;
+    var enLinea = function (ts) { return ts.map(function (t) { return t.label + ' ' + t.price; }).join(' · '); };
+    var soloPrecios = function (ts) { var x = ts.map(function (t) { return t.price; }); return x.length > 1 ? x.slice(0, -1).join(', ') + ' y ' + x[x.length - 1] : x[0]; };
     var exp = function (name, price) { return { name: name, price: price, url: wa(name) }; };
 
     var LKF = (typeof LK_FOTOS !== 'undefined' && LK_FOTOS) || {};
@@ -1026,6 +1029,8 @@ class Component extends DCLogic {
     var msg = 'Hola, quiero reservar en La Kumbre y tengo dudas antes de pagar en línea.';
 
     return {
+      desdeRefugio: window.lkDesde('refugio'), desdeNomada: window.lkDesde('nomada'),
+      tarifasRefugio: enLinea(window.lkRefugio()), tarifasNomada: enLinea(window.lkNomada()),
       open: s.open, llegada: s.llegada, salida: s.salida, huespedes: s.huespedes, cabana: s.cabana,
       abrir: function () { self.setState({ open: true }); },
       cerrar: function () { self.setState({ open: false }); },
@@ -1044,34 +1049,34 @@ class Component extends DCLogic {
         { name: 'Senderos y miradores', img: 'img/zonas/senderos.webp', desc: 'Caminos por la montaña y cuatro miradores.' }
       ],
       momentos: [
-        { titulo: 'Soltar la ciudad', img: 'img/experiencias/masajes.webp', desc: 'Suelta el caos de la ciudad sin salir de tu glamping: masaje en camilla, aceite esencial y aromaterapia.', exps: [exp('Masaje solo espalda', 'Aprox. 45 min · $ 50.000 por persona'), exp('Masaje cuerpo completo', 'Aprox. 1 hora · $ 90.000 por persona')] },
-        { titulo: 'Cena a la luz de las velas', img: 'img/experiencias/cena-romantica.webp', desc: 'Platos especiales para una velada inolvidable. Y si tienes una pregunta importante, este es el momento.', exps: [exp('Cena romántica', '$ 80.000'), exp('Pedida de mano en tu cabaña', '$ 50.000')] },
-        { titulo: 'Fuego y estrellas', img: 'img/experiencias/fogata.webp', desc: 'Fogata al aire libre, conversación y cielo abierto.', exps: [exp('Fogata con maridaje', '$ 45.000'), exp('Serenata bajo las estrellas', '$ 200.000')] },
-        { titulo: 'Aves entre la niebla', img: 'img/experiencias/birding.webp', desc: 'Madrugar vale la pena: la montaña se despierta con cantos.', exps: [exp('Desafío Birding', '$ 109.000')] },
-        { titulo: 'Desayuno y camino', img: 'img/experiencias/desayuno-camino.webp', desc: 'Desayuno incluido en tu terraza y, si quieres, a recorrer la montaña.', exps: [exp('Trekking guiado', '$ 70.000'), exp('Cabalgata por la montaña', '$ 130.000')] },
-        { titulo: 'Afuera, en la naturaleza', img: 'img/experiencias/picnic.webp', desc: 'A media mañana, entre el desayuno y el almuerzo, un picnic al aire libre con la montaña de fondo.', exps: [exp('Picnic en la naturaleza', '$ 60.000')] }
+        { titulo: 'Soltar la ciudad', img: 'img/experiencias/masajes.webp', desc: 'Suelta el caos de la ciudad sin salir de tu glamping: masaje en camilla, aceite esencial y aromaterapia.', exps: [exp('Masaje solo espalda', 'Aprox. 45 min · ' + P('masaje-espalda') + ' por persona'), exp('Masaje cuerpo completo', 'Aprox. 1 hora · ' + P('masaje-completo') + ' por persona')] },
+        { titulo: 'Cena a la luz de las velas', img: 'img/experiencias/cena-romantica.webp', desc: 'Platos especiales para una velada inolvidable. Y si tienes una pregunta importante, este es el momento.', exps: [exp('Cena romántica', P('cena-romantica')), exp('Pedida de mano en tu cabaña', P('pedida-mano'))] },
+        { titulo: 'Fuego y estrellas', img: 'img/experiencias/fogata.webp', desc: 'Fogata al aire libre, conversación y cielo abierto.', exps: [exp('Fogata con maridaje', P('fogata-maridaje')), exp('Serenata bajo las estrellas', P('serenata'))] },
+        { titulo: 'Aves entre la niebla', img: 'img/experiencias/birding.webp', desc: 'Madrugar vale la pena: la montaña se despierta con cantos.', exps: [exp('Desafío Birding', P('birding'))] },
+        { titulo: 'Desayuno y camino', img: 'img/experiencias/desayuno-camino.webp', desc: 'Desayuno incluido en tu terraza y, si quieres, a recorrer la montaña.', exps: [exp('Trekking guiado', P('trekking')), exp('Cabalgata por la montaña', P('cabalgata'))] },
+        { titulo: 'Afuera, en la naturaleza', img: 'img/experiencias/picnic.webp', desc: 'A media mañana, entre el desayuno y el almuerzo, un picnic al aire libre con la montaña de fondo.', exps: [exp('Picnic en la naturaleza', P('picnic'))] }
       ],
       medias: [
         { name: 'Refugio La Kumbre', desc: 'Para quien viaja solo o sola y quiere quedarse unos días.', url: wa('las estadías medias: Refugio La Kumbre'),
-          tiers: [{ label: '1 noche', price: '$ 140.000' }, { label: '2 noches', price: '$ 115.000' }, { label: '3 noches o más', price: '$ 100.000' }] },
+          tiers: window.lkRefugio() },
         { name: 'Nómada digital', desc: 'Glamping privado acondicionado para trabajo remoto.', url: wa('las estadías medias: Nómada digital'),
-          tiers: [{ label: '1 a 2 noches', price: '$ 150.000' }, { label: '3 a 5 noches', price: '$ 130.000' }, { label: '6 noches o más', price: '$ 115.000' }] }
+          tiers: window.lkNomada() }
       ],
       base: ['Alojamiento en glamping', 'Desayuno para dos', 'Zona de fogata', 'Malla catamarán', 'Zonas de caminata y descanso', 'Parqueadero', 'WiFi personal', 'Calentador de agua', 'TV streaming y satelital', 'Cocineta interna', 'Zona BBQ'],
       pareja: [
-        { name: 'Plan Pareja', desc: 'Una escapada solo para ustedes.', price: '$ 260.000', url: wa('Plan Pareja'), img: 'img/planes/plan-pareja.webp', alt: 'Interior de un glamping con cama tendida', hasExtra: false, extras: [], ocasiones: '' },
-        { name: 'Noche romántica', desc: 'Una noche pensada para ustedes dos.', price: '$ 320.000', url: wa('Noche romántica'), img: 'img/planes/noche-romantica.webp', alt: 'Cena con vino y copas decoradas en el glamping', hasExtra: true,
+        { name: 'Plan Pareja', desc: 'Una escapada solo para ustedes.', price: P('pareja'), url: wa('Plan Pareja'), img: 'img/planes/plan-pareja.webp', alt: 'Interior de un glamping con cama tendida', hasExtra: false, extras: [], ocasiones: '' },
+        { name: 'Noche romántica', desc: 'Una noche pensada para ustedes dos.', price: P('noche-romantica'), url: wa('Noche romántica'), img: 'img/planes/noche-romantica.webp', alt: 'Cena con vino y copas decoradas en el glamping', hasExtra: true,
           extras: ['Habitación decorada', 'Vino 275 ml con copas decoradas', 'Aceite relajante con guía', 'Fogata y películas', 'Cápsula del tiempo'],
           ocasiones: 'cumpleaños, aniversario, pedida de mano, amor y amistad, una declaración o fortalecer la relación' },
-        { name: 'Descanso profundo', desc: 'Hay noches que no se planean, se disfrutan.', price: '$ 380.000', url: wa('Descanso profundo'), img: 'img/planes/descanso-profundo.webp', alt: 'Masaje relajante', hasExtra: true,
+        { name: 'Descanso profundo', desc: 'Hay noches que no se planean, se disfrutan.', price: P('descanso-profundo'), url: wa('Descanso profundo'), img: 'img/planes/descanso-profundo.webp', alt: 'Masaje relajante', hasExtra: true,
           extras: ['Masaje relajante para dos, en tu propio glamping'], ocasiones: '' }
       ],
       faqs: [
-        { q: '¿Cuánto cuesta?', a: 'Los planes en pareja cuestan $ 260.000 (Plan Pareja), $ 320.000 (Noche romántica) y $ 380.000 (Descanso profundo), la noche para dos con desayuno. Si vienes solo o a trabajar, de domingo a jueves la noche va desde $ 100.000 —nuestra opción más económica, ideal si buscas un glamping barato cerca de Bogotá—, según cuántas noches te quedes. Para reservar, abono desde el 30%.' },
+        { q: '¿Cuánto cuesta?', a: 'Los planes en pareja cuestan ' + P('pareja') + ' (Plan Pareja), ' + P('noche-romantica') + ' (Noche romántica) y ' + P('descanso-profundo') + ' (Descanso profundo), la noche para dos con desayuno. Si vienes solo o a trabajar, de domingo a jueves la noche va desde ' + window.lkDesde('refugio') + ' —nuestra opción más económica, ideal si buscas un glamping barato cerca de Bogotá—, según cuántas noches te quedes. Para reservar, abono desde el 30%.' },
         { q: '¿A cuánto queda de Bogotá?', a: 'A unas 3 horas en carro, según tráfico y clima. Sales por La Calera y sigues por Guasca y Gachetá hasta Gama. La Kumbre está en el km 1 de la vía a La Meseta, una vía destapada y de tráfico bajo. También se llega en moto, y hay parqueadero.' },
         { q: '¿Qué incluye la noche?', a: 'Desayuno, baño privado, cama king y sofá cama, ropa de cama y duvet, cocineta, minibar, calefactor, WiFi y parqueadero. Las zonas de fogata, BBQ, malla catamarán y senderos son para todos los huéspedes.' },
         { q: '¿Cómo reservo y pago?', a: 'Tocas Reservar, eliges fechas y glamping, y pagas el abono en línea (desde el 30%) con tarjeta, PSE, Nequi o Botón Bancolombia; la disponibilidad se ve al instante y recibes la confirmación por correo. Si prefieres, también te atendemos por WhatsApp y puedes pagar a Bancolombia (cuenta de ahorros 23245812159, NIT 901662317), Nequi 320 974 3927, DaviPlata 320 303 7452, Llave Bre-B 0091821200 o con cualquier tarjeta por link de pago de Mercado Pago o PayPal. También puedes reservar por Airbnb o Booking.' },
-        { q: '¿Hay tarifa entre semana?', a: 'Sí. Al cotizar en línea pagas por persona y por noche, cualquier día de la semana: 1 noche $ 140.000; 2 noches o de 4 a 5 personas $ 115.000; 3 noches o más, o de 6 a 8 personas, $ 100.000. En pareja, 1 noche cuesta $ 260.000. Nómada digital (con escritorio para trabajo remoto): $ 150.000, $ 130.000 y $ 115.000 según las noches. Para reservar, abono desde el 30%.' },
+        { q: '¿Hay tarifa entre semana?', a: 'Sí. Al cotizar en línea pagas por persona y por noche, cualquier día de la semana: 1 noche ' + P('refugio1') + '; 2 noches o de 4 a 5 personas ' + P('refugio2') + '; 3 noches o más, o de 6 a 8 personas, ' + P('refugio3') + '. En pareja, 1 noche cuesta ' + P('pareja') + '. Nómada digital (con escritorio para trabajo remoto): ' + soloPrecios(window.lkNomada()) + ' según las noches. Para reservar, abono desde el 30%.' },
         { q: '¿Puedo cancelar o cambiar fechas?', a: 'Puedes cancelar con reintegro hasta 5 días antes de la fecha de tu reserva. Después de ese plazo, puedes reprogramar o cancelar sin reintegro.' },
         { q: '¿Cuántas personas caben?', a: 'Hasta 4 personas por glamping: cama king y sofá cama. De 5 a 8 personas toman dos glampings, y al cotizar eliges cuáles.' },
         { q: '¿Aceptan mascotas y niños?', a: 'Sí, aceptamos mascotas y niños. Los niños menores de 6 años no tienen cobro.' },
@@ -1084,7 +1089,8 @@ class Component extends DCLogic {
 </script>
 <script>document.addEventListener("click",function(e){var d=document.querySelector(".lk-menu[open]");if(d&&(!d.contains(e.target)||e.target.closest("a")))d.removeAttribute("open")});document.addEventListener("keydown",function(e){if(e.key==="Escape"){var d=document.querySelector(".lk-menu[open]");if(d)d.removeAttribute("open")}});</script>
 <script src="fotos.js"></script>
-<script src="lk-runtime.js"></script>
+<script src="precios.js?v=1"></script>
+<script src="lk-runtime.js?v=2"></script>
 <script src="oferta-bf.js?v=2" defer></script>
 </body>
 </html>
