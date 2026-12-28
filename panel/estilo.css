@@ -1,0 +1,40 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1d15);--ink:light-dark(#23281a,#f3f0e4);--soft:light-dark(#faf8f0,#262a1e);--line:light-dark(#ddd8c6,#424835);--mute:light-dark(#5d6350,#b9bda9);--main:#3f482f;--hot:light-dark(#a8501d,#ef9a63);--act:#a8501d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--main);color:#faf8f0;padding:22px 0 0}
+.w{max-width:900px;margin:auto;padding-inline:16px}
+h1{font:400 34px/1.05 'Permanent Marker',Archivo,cursive;margin:0 0 6px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.top p{margin:0;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:18px}
+nav button{background:none;color:#faf8f0;border:0;border-radius:10px 10px 0 0;padding:10px 14px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+button,.b{font:600 16px/1.2 Archivo,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.go{background:var(--act);border-color:var(--act);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #129fb6;outline-offset:2px}
+main{padding-block:22px 60px}
+article{border-top:1px solid var(--line);padding:20px 0}article:first-child{border:0;padding-top:4px}
+h2{font-size:19px;line-height:1.25;margin:0}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+.mute{color:var(--mute);font-size:15px}
+.q{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font-size:17px}
+textarea,input{width:100%;font:16px/1.5 Archivo,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:104px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.al{color:var(--hot);font-weight:600;margin:8px 0;padding:0;list-style:none}
+details{margin:8px 0}summary{cursor:pointer;padding:8px 0;font-size:15px;color:var(--mute)}
+.chat p{margin:6px 0;padding:8px 12px;border-radius:10px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content;max-width:88%}.chat .n{margin-left:auto;background:var(--main);color:#faf8f0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin:10px 0}
+.box{background:var(--soft);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}.box b{display:block;font-size:15px;margin-bottom:4px}
+#msg{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--soft);font-weight:600}#msg:empty{display:none}
+.big{padding:26px 0;font-size:18px;max-width:60ch}
+header .bts{display:flex;gap:8px;flex-wrap:wrap}[hidden]{display:none!important}
+.entrar{max-width:440px;margin:auto}
+textarea,input,select{max-width:100%}select{width:100%;min-height:44px;font:16px/1.5 Archivo,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tira{display:flex;gap:8px;overflow-x:auto;padding:10px 3px}.tira img{display:block;width:112px;height:140px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.tira button{flex:none}.tira>button{padding:0;min-height:0;border:3px solid var(--act);border-radius:11px;overflow:hidden}.tira>button.no{border-color:var(--line)}.tira>button.no img{opacity:.3}
+.tira figure{margin:0;flex:none;display:grid;gap:6px}.tira figure button{justify-content:center;font-size:15px;width:112px;padding:8px}
+.arch{position:absolute;width:1px;height:1px;opacity:0;padding:0}.row label.b{margin:0}.row:focus-within .arch:focus-visible{outline:0}label.b:has(+.arch:focus-visible){outline:3px solid #129fb6;outline-offset:2px}
