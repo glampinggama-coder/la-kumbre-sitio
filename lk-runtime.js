@@ -110,4 +110,5 @@
   }
 
   render();
+  window.lkRepintar = schedule; // precios.js repinta si cambió algún precio en la base
 })();
