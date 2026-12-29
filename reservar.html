@@ -553,13 +553,9 @@ function tarifaPersona(info, p = estado.personas) {
 }
 function esTarifaPareja() { return estado.personas === 2 && estado.noches === 1; }
 function precioBase(info) { return esTarifaPareja() ? info.precio_noche_cop : estado.personas * tarifaPersona(info); }
-// Planes en pareja: se cobran una vez por estadía. Tarifa normal de las noches + recargo del plan
-// (precio_cop es lo que cuesta 1 noche con el plan, así que el recargo es la diferencia con la noche de pareja).
-function precioPlan(plan, info) {
-  const p = plan.solo_personas || estado.personas;
-  const noche = p === 2 && estado.noches === 1 ? info.precio_noche_cop : p * tarifaPersona(info, p);
-  return noche * estado.noches + Math.max(plan.precio_cop - info.precio_noche_cop, 0);
-}
+// Planes en pareja: la primera noche va al precio del plan y cada noche siguiente a la noche de pareja
+// (precio_noche_cop). Regla de Gustavo, 29-dic-2026. Debe dar lo mismo que cotizar() en la base de datos.
+function precioPlan(plan, info) { return plan.precio_cop + info.precio_noche_cop * (estado.noches - 1); }
 function infoPlan() {
   const g = estado.data.glampings;
   return g[estado.glamping] || g[Object.keys(g).find(disponible)] || Object.values(g)[0];
@@ -751,6 +747,7 @@ function pintarPlanes() {
         <div style="text-align:right">
           <b>${fmtCOP(precioPlan(p, infoPlan()))}</b>
           <div><small class="mut">${estado.noches} noche(s) · para 2</small></div>
+          ${estado.noches > 1 ? `<div><small class="mut">1.ª noche ${fmtCOP(p.precio_cop)}<br>las demás ${fmtCOP(infoPlan().precio_noche_cop)}</small></div>` : ""}
           ${ok && !bloqueado ? `<small style="color:var(--rojo);font-weight:700">${sel ? "✓ Elegido" : "Elegir"}</small>` : `<small class="mut">${ok ? "" : motivo}</small>`}
         </div>
       </div>
