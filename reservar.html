@@ -334,7 +334,7 @@ function lkCotizacion() {
   lkEvento("view_item_list", {
     item_list_id: "cotizacion", item_list_name: "Cotización",
     noches: estado.noches, personas: estado.personas, glampings_libres: libres.length,
-    items: libres.map(([slug, info]) => ({ item_id: slug, item_name: info.nombre, item_category: "glamping", price: precioBase(info) * estado.noches, quantity: 1 })),
+    items: libres.map(([slug, info]) => ({ item_id: slug, item_name: info.nombre, item_category: "glamping", price: precioEstadia(info), quantity: 1 })),
   });
   if (!libres.length || (grupoGrande() && libres.length < 2)) lkEvento("reserva_sin_disponibilidad", { noches: estado.noches, personas: estado.personas, glampings_libres: libres.length });
 }
@@ -527,6 +527,7 @@ async function pedirDisponibilidad(desde, hasta) {
   const res = await fetch(`${API}/disponibilidad?desde=${desde}&hasta=${hasta}${mia ? "&mia=" + encodeURIComponent(mia) : ""}`);
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Error consultando disponibilidad");
+  if (!tablaTarifas) await cargarTarifas();
   return data;
 }
 
@@ -541,18 +542,8 @@ function disponible(slug) {
   const info = estado.data && estado.data.glampings[slug];
   return !!info && libre(info) && capacidadOk(info);
 }
-// Precio por persona y noche (igual que el servidor):
-// 1 noche $140.000 · 2 noches o 5–6 personas $115.000 · 3+ noches o 7–8 personas $100.000.
-// Pareja (2 personas) por 1 noche: precio_noche_cop ($260.000) por la noche.
 const MAX_PERSONAS = 8;
-function tarifaPersona(info, p = estado.personas) {
-  const n = estado.noches;
-  if (n >= 3 || p >= 6) return info.tarifa_persona_larga_cop;
-  if (n === 2 || p >= 4) return info.tarifa_persona_media_cop;
-  return info.tarifa_persona_base_cop;
-}
 function esTarifaPareja() { return estado.personas === 2 && estado.noches === 1; }
-function precioBase(info) { return esTarifaPareja() ? info.precio_noche_cop : estado.personas * tarifaPersona(info); }
 // Planes en pareja: la primera noche va al precio del plan y cada noche siguiente a la noche de pareja
 // (precio_noche_cop). Regla de Gustavo, 29-dic-2026. Debe dar lo mismo que cotizar() en la base de datos.
 function precioPlan(plan, info) { return plan.precio_cop + info.precio_noche_cop * (estado.noches - 1); }
@@ -560,7 +551,21 @@ function infoPlan() {
   const g = estado.data.glampings;
   return g[estado.glamping] || g[Object.keys(g).find(disponible)] || Object.values(g)[0];
 }
-function notaTarifa(info) { return esTarifaPareja() ? " · tarifa pareja" : ` · ${fmtCOP(tarifaPersona(info))} c/u`; }
+// Tarifas nuevas de Gustavo (29-dic-2026): total según personas × noches; de 8 en adelante sigue el valor del 8.
+// Debe dar lo mismo que cotizar() en la base de datos, que es la que cobra.
+const ES_QA = /^(qa\.|localhost$|127\.0\.0\.1$)/.test(location.hostname);
+let tablaTarifas = null;
+async function cargarTarifas() {
+  const res = await fetch(`${API}/precios?tarifas=nuevas`);
+  const d = await res.json();
+  if (!res.ok || !d.tabla || d.tabla.length !== 8) throw new Error("No se pudieron leer las tarifas");
+  tablaTarifas = Object.fromEntries(d.tabla.map((t) => [t.unidades, t.total_cop]));
+}
+function precioEstadia(info) {
+  const u = estado.personas * estado.noches;
+  return u <= 8 ? tablaTarifas[u] : (tablaTarifas[8] / 8) * u;
+}
+function notaTarifa() { return esTarifaPareja() ? " · tarifa pareja" : ""; }
 // Grupos de 5 a 8 personas: ocupan 2 glampings (máximo 4 por glamping).
 function capGlamping() { const g = Object.values(estado.data?.glampings || {}); return g.length ? Math.min(...g.map((x) => x.capacidad_max || 4)) : 4; }
 function grupoGrande() { return estado.personas > capGlamping(); }
@@ -577,7 +582,7 @@ function unidadTxt(c) { return c.unidad === "persona" ? "por persona" : "c/u"; }
 
 function totales() {
   let alojamiento = 0;
-  if (estado.modo === "desconexion" && estado.glamping) alojamiento = precioBase(estado.data.glampings[estado.glamping]) * estado.noches;
+  if (estado.modo === "desconexion" && estado.glamping) alojamiento = precioEstadia(estado.data.glampings[estado.glamping]);
   if (estado.modo === "pareja" && planSel() && estado.glamping) alojamiento = precioPlan(planSel(), estado.data.glampings[estado.glamping]);
   const lineasExp = Object.entries(estado.exps).map(([slug, cantidad]) => {
     const c = experiencias().find((x) => x.slug === slug);
@@ -695,9 +700,9 @@ function pintarDesconexion() {
         <span class="chip ${ok ? "ok" : "no"}">${ok ? "● Disponible" : motivo}</span>
       </div>
       <div style="text-align:right">
-        <b>${fmtCOP(precioBase(info) * estado.noches)}</b>
+        <b>${fmtCOP(precioEstadia(info))}</b>
         <div><small class="mut">${estado.noches} noche(s) · ${estado.personas} pers.${notaTarifa(info)}${grupo ? " · 2 glampings" : ""}</small></div>
-        <div><small class="mut">${fmtCOP(precioBase(info))}/noche</small></div>
+        <div><small class="mut">${fmtCOP(precioEstadia(info) / estado.noches)}/noche</small></div>
         ${ok && !bloqueado ? `<small style="color:var(--rojo);font-weight:700">${sel ? "✓ Elegido" : "Elegir"}</small>` : ""}
       </div>`;
     if (ok && !bloqueado) {
@@ -714,7 +719,7 @@ function pintarDesconexion() {
         }
         pintarTodo();
         if (!sel) lkEvento("select_item", { item_list_id: "desconexion", item_list_name: "Desconexión",
-          items: [{ item_id: slug, item_name: info.nombre, item_category: "glamping", price: precioBase(info) * estado.noches, quantity: 1 }],
+          items: [{ item_id: slug, item_name: info.nombre, item_category: "glamping", price: precioEstadia(info), quantity: 1 }],
           personas: estado.personas, noches: estado.noches, segundo_glamping: !!(estado.glamping2 === slug) });
       });
     }
@@ -1021,6 +1026,11 @@ document.getElementById("btn_pagar").addEventListener("click", async () => {
   msg.innerHTML = "";
   if (!document.getElementById("d_acepta").checked) {
     msg.innerHTML = '<div class="msg err">Debes aceptar la política de cancelación.</div>';
+    return;
+  }
+  // QA usa la base y el Wompi reales: aquí se muestra el total nuevo, pero no se crea reserva ni se cobra.
+  if (ES_QA) {
+    msg.innerHTML = `<div class="msg">Página de prueba: hasta aquí llega. Total con las tarifas nuevas: <b>${fmtCOP(totales().total)}</b>. No se creó ninguna reserva ni se cobró nada.</div>`;
     return;
   }
   const btn = document.getElementById("btn_pagar");
